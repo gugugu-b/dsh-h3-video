@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="MiniMax-H3 video">
+  <defs>
+    <linearGradient id="h3v-fill" x1="8.6" y1="18" x2="29.4" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C8DF6"/>
+      <stop offset="0.6" stop-color="#2F6FEB"/>
+      <stop offset="1" stop-color="#14A89B"/>
+    </linearGradient>
+  </defs>
+  <path d="M8.6 6.4L29.4 18L8.6 29.6ZM11.60 14.50H11.60A1.20 1.20 0 0 1 12.80 15.70V20.30A1.20 1.20 0 0 1 11.60 21.50H11.60A1.20 1.20 0 0 1 10.40 20.30V15.70A1.20 1.20 0 0 1 11.60 14.50ZM16.20 13.10H16.20A1.20 1.20 0 0 1 17.40 14.30V21.70A1.20 1.20 0 0 1 16.20 22.90H16.20A1.20 1.20 0 0 1 15.00 21.70V14.30A1.20 1.20 0 0 1 16.20 13.10ZM20.80 15.60H20.80A1.20 1.20 0 0 1 22.00 16.80V19.20A1.20 1.20 0 0 1 20.80 20.40H20.80A1.20 1.20 0 0 1 19.60 19.20V16.80A1.20 1.20 0 0 1 20.80 15.60Z" fill="url(#h3v-fill)" fill-rule="evenodd"/>
+  <path d="M8.6 6.4L29.4 18L8.6 29.6Z" fill="none" stroke="url(#h3v-fill)" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,65 @@
+{
+  "archive": "dsh-h3-video",
+  "archivedAt": "2026-12-02T11:42:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "version": "0.1.0",
+  "sourcePath": "/Users/ziyue/Documents/workspace/deepseek/dsh-h3-video",
+  "archivePath": "/Users/ziyue/Documents/workspace/dsh-h3-video",
+  "sourceHadGit": false,
+  "snapshot": {
+    "path": "archive/dsh-h3-video-0.1.0-source.tar.gz",
+    "bytes": 14704,
+    "sha256": "cf7120907ecc0ea85e7ac5a4f4f03b4c5b0ba3bca36f7c63d540abc344d8a04b"
+  },
+  "sourceFiles": [
+    {
+      "path": "README.md",
+      "bytes": 3939,
+      "sha256": "39fbc3b08010efb2eeb1115375414dbd31b54734be9b3653b578a5db1df3813d"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 388,
+      "sha256": "fc627897d79d876f21a928470767bef2e6a533a20748298ae299ae5eed3aa3da"
+    },
+    {
+      "path": "lib/h3.js",
+      "bytes": 8134,
+      "sha256": "9eba9e1580f1bb589d16776d5c25951608709a0e1558e9eb2ebf633b476dbceb"
+    },
+    {
+      "path": "lib/index.js",
+      "bytes": 16062,
+      "sha256": "08a60970f1635630b8777944a5ad4c7ad25bafaa64ad4655d5244b693ecc954a"
+    },
+    {
+      "path": "package.json",
+      "bytes": 576,
+      "sha256": "f54d83445699a3e73ee93c38ab377301a00ed354e575e99cc37be70da6808304"
+    },
+    {
+      "path": "test/live-run.mjs",
+      "bytes": 1165,
+      "sha256": "669fe6b1f4a9a87125591e06ecf593fa6dba954e1aad6819614ff02286455e4d"
+    },
+    {
+      "path": "test/mock_h3.py",
+      "bytes": 6547,
+      "sha256": "d589df8d8d5f06e3a94f099bea684f417614b56458fc68c845b0aa51e02abd68"
+    },
+    {
+      "path": "test/plugin.test.mjs",
+      "bytes": 4495,
+      "sha256": "399326560a176d8e3370461a8c7d1148c82e2d5135f760c7364b12d3493d8313"
+    }
+  ],
+  "derivedVersion": "0.1.1",
+  "runtimeFilesUnchanged": [
+    "cordis.patch.yml",
+    "lib/h3.js",
+    "lib/index.js",
+    "test/live-run.mjs",
+    "test/mock_h3.py",
+    "test/plugin.test.mjs"
+  ]
+}

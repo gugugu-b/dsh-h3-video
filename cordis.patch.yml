@@ -1,0 +1,15 @@
+- insert:
+    - id: h3-video
+      name: dsh-h3-video
+      config:
+        # SGLang MiniMax-H3 server root, with or without /v1.
+        baseURL: ""
+        apiKey: ""
+        apiKeyEnv: H3_API_KEY
+        model: ""
+        shortEdge: 768
+        numInferenceSteps: 50
+        pollIntervalMs: 3000
+        waitGraceMs: 90000
+        jobTimeoutMs: 1800000
+        workspaceFolder: videos

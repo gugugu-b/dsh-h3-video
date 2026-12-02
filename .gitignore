@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.log
+*.tmp
+
+# image-gen workbench output (not part of the bundle)
+dsh-image-gen/
+videos/
+

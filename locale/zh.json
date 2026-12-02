@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MiniMax-H3 视频",
+    "description": "通过本地 SGLang MiniMax-H3 服务生成 4-15 秒、带立体声的成片，并把 MP4 保存到会话工作区。h3_generate_video 提交文生视频，或让一张首帧图动起来；超过等待窗口的任务会返回 job id，由 h3_check_video 续查；h3_cancel_video 用于释放 GPU。使用前先配置服务端 baseURL（或环境变量 H3_BASE_URL）。不支持 Ref2VA，也没有会话内播放器。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
