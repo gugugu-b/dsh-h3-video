@@ -47,7 +47,7 @@
     "sglang"
   ],
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/plugin.test.mjs test/progress.test.mjs"
   },
   "license": "MIT"
 }

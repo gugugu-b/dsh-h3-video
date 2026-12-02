@@ -166,7 +166,7 @@ dsh-h3-video/
 
 ```bash
 cd dsh-h3-video && npm test
-# 等价于 node --test test/
+# 等价于 node --test test/plugin.test.mjs test/progress.test.mjs
 ```
 
 `test/mock_h3.py` 校验 H3 请求格式，工具用例覆盖 t2va、fl2va 和取消/续查。进度用例覆盖排队、实时值、估算、完成及 Host 路由。设置 `H3_MOCK_PROGRESS=0` 可以模拟只报 `in_progress/0` 的服务。
