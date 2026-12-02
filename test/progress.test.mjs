@@ -128,12 +128,12 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   t.after(() => new Promise((resolve) => upstream.close(resolve)));
 
   const tools = new Map();
-  let route;
+  const routes = new Map();
   apply({
     tools: { register: (tool) => tools.set(tool.name, tool) },
     inject(keys, setup) {
       assert.deepEqual(keys, ["webServer", "connection"]);
-      setup({ connection: { fetch: { register: (value) => { route = value; } } } });
+      setup({ connection: { fetch: { register: (value) => { routes.set(value.path, value); } } } });
     },
   }, {
     baseURL: "http://127.0.0.1:" + upstream.address().port,
@@ -148,7 +148,8 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   assert.match(generate.output.render({}, submitted)[0].text, /queued, waiting /);
   assert.doesNotMatch(generate.output.render({}, submitted)[0].text, /0%/);
   assert.equal(generate.output.presentationMeta({}, submitted).h3Video.jobId, id);
-  assert.equal(route.path, "/api/h3-video/jobs");
+  const route = routes.get("/api/h3-video/jobs");
+  assert.ok(route);
   const url = "http://localhost" + route.path + "?id=" + id;
   assert.equal((await route.fetch(new Request(url + "-unknown"))).status, 404);
 
@@ -186,4 +187,25 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   assert.equal(final.elapsedMs, 80_000);
   assert.equal(gets, 2);
   assert.deepEqual(await readFile(final.workspacePath), mp4);
+  assert.equal(final.task, "t2va");
+  assert.equal(final.sizeBytes, mp4.length);
+
+  const fileRoute = routes.get("/api/h3-video/file");
+  assert.ok(fileRoute);
+  const fileUrl = "http://localhost/api/h3-video/file?id=" + id;
+  const full = await fileRoute.fetch(new Request(fileUrl));
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get("content-type"), "video/mp4");
+  assert.equal(full.headers.get("accept-ranges"), "bytes");
+  assert.equal(full.headers.get("content-length"), String(mp4.length));
+  assert.deepEqual(Buffer.from(await full.arrayBuffer()), mp4);
+  const partial = await fileRoute.fetch(new Request(fileUrl, { headers: { range: "bytes=0-3" } }));
+  assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get("content-range"), "bytes 0-3/" + mp4.length);
+  assert.deepEqual(Buffer.from(await partial.arrayBuffer()), mp4.subarray(0, 4));
+  const head = await fileRoute.fetch(new Request(fileUrl, { method: "HEAD" }));
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("content-length"), String(mp4.length));
+  assert.equal(await head.text(), "");
+  assert.equal((await fileRoute.fetch(new Request("http://localhost/api/h3-video/file?id=missing"))).status, 404);
 });

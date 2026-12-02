@@ -1,6 +1,6 @@
 # 归档记录：dsh-h3-video
 
-本文件是本次本地归档的台账。归档对象是按 DSH 插件开发要求整理后的 bundle（0.1.1）；原始 0.1.0 的字节级快照保存在 `archive/`。
+本文件是 dsh-h3-video 的本地归档台账。第 1–8 节记录按 DSH 插件开发要求整理后的 0.1.1 bundle；第 9 节记录 0.2.0 的进度条实现与验收；第 10 节记录 0.2.1 的卡片修复。0.1.0、0.2.0、0.2.1 的源码快照分别保存在 `archive/dsh-h3-video-0.1.0-source.tar.gz`、`archive/dsh-h3-video-0.2.0-source.tar.gz`、`archive/dsh-h3-video-0.2.1-source.tar.gz`。
 
 ## 1. 概要
 
@@ -70,7 +70,7 @@
 | `locale/en.json` | `1789a847a15cb53779c15bf832b19c17ebb190574a97bfd4b5490376ac7bd7e2` |
 | `locale/zh.json` | `2ed20d27d4957e0c4de848ff099681fd82784c8776c633343b27b190456837e4` |
 
-> SHA-256 会随文件内容变化；本表记录的是归档完成时的值。`ARCHIVE.md` 自身不在表中。
+> SHA-256 会随文件内容变化；本表记录的是 0.1.1 归档完成时的值。0.2.0 的当前哈希见第 9.1 节。`ARCHIVE.md` 自身不在表中。
 >
 > 图标在 0.1.1 内迭代过两次：边框版和手绘 SVG 版分别保存在 `archive/icon-0.1.1-frame.svg`、`archive/icon-0.1.1-svg.svg`；当前 `icon.png` 由 MiniMax-H3-Image 生成，去白底后按原构图缩放到 512×512。
 >
@@ -114,7 +114,7 @@ tar -xzf dsh-h3-video-0.1.0-source.tar.gz -C /tmp/h3-check
 | 运行时代码一致性 | 6/6 与 0.1.0 的 SHA-256 相同 |
 | 快照完整性 | 解包后 8/8 与 `manifest.json` 相同 |
 
-**未验证**：
+**未验证（0.1.1 当时）**：
 
 - 插件管理器里的标题、描述、图标与详情页实际渲染（本次没有浏览器控制，且未安装到 profile）。
 - 明暗主题下的图标行与 390 px 宽度下的详情页排版。
@@ -122,7 +122,7 @@ tar -xzf dsh-h3-video-0.1.0-source.tar.gz -C /tmp/h3-check
 
 ## 7. 安装、切换与回滚
 
-当前 profile（`~/.dsh/profiles/desktop`）链接的仍是旧目录。切换到本归档目录时，先移除同名的旧 `dsh-h3-video`，再添加：
+0.1.1 时 profile（`~/.dsh/profiles/desktop`）链接的仍是旧目录。切换到本归档目录的做法是：先移除同名的旧 `dsh-h3-video`，再添加：
 
 ```bash
 dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-video
@@ -138,9 +138,121 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 
 旧目录仍在原位、未被修改，可直接切回；配置行 `h3-video` 与包名不变，profile YAML 不需要改。
 
+0.2.0 已按此切换，当前 profile 的 `node_modules/dsh-h3-video` 指向本目录。
+
 ## 8. 后续建议
 
 1. 安装本目录并新建会话，确认插件行显示中文标题、描述、图标与详情图；这是本次唯一没做的验收项。
 2. 需要版本历史时在归档目录 `git init`，把 `archive/` 与源码一起纳入首个提交。
 3. 如果之后要发布到 npm，`files` 已排除 `archive/`、`test/` 与 `ARCHIVE.md`；发布前用 `npm pack --dry-run` 复核实际打包清单。
 4. 若要做会话内播放器，需要新增 client bundle；这不属于本次归档范围。
+
+> 0.2.0 已补做第 1 项，并新增了用于进度卡片的 client bundle；见第 9 节。
+
+
+## 9. 0.2.0 进度条实现与验收
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.2.0 |
+| 状态 | 已实现并验收（2026-12-02） |
+| 变更 | B 服务端真进度补丁；A 估算回退；C Web 进度卡片 |
+| 测试 | `node --test test/`：7/7 通过 |
+| 服务端验收 | 不同百分比 2 → 49；推理耗时 564.99s → 563.56s（+0.25%）；终态 100 |
+| 偏差 | 计划中的“相邻进度变化 ≤ 5 秒”未达到；实测中位 10.05s、最大 16.07s，见 9.3 |
+| 打包 | `npm pack --dry-run`：16 个文件（新增 `client.js`、`lib/progress.js`、`server-patch/`） |
+| 源码快照 | `archive/dsh-h3-video-0.2.0-source.tar.gz`，78,943 B |
+| 逐文件清单 | `archive/manifest-0.2.0.json`（22 个文件） |
+| Git | 0.1.1 提交 `c0e02a1`；0.2.0 变更尚未提交 |
+
+### 9.1 0.2.0 文件哈希
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| `package.json` | 1,055 | `04019c6f5fcee4f4216a8c12ca48571b53c47343865f24c2e5e1fe9b1d4c0338` |
+| `README.md` | 9,241 | `06e244791455750866e038e0d9d28d87dd3871ab2370b26a3db39aba69a280b4` |
+| `CHANGELOG.md` | 1,447 | `8262837fd86ac1f8dc2924c6c764d37b21854c9ed5262f96f4cce0f0321b7608` |
+| `cordis.patch.yml` | 523 | `8cdf9c319055d3ad4bd6d3dc5e168d3aa5ceedfc7ed6295ac81f89d17dd43564` |
+| `lib/index.js` | 20,724 | `84929a0c76e705262c7b80519150debb954618f2053fecda8477168c1bcccaf3` |
+| `lib/h3.js` | 8,676 | `8271d614a7365b1867475a6bc88822842d52f21cc47b033f3b903b1b4d379fe1` |
+| `lib/progress.js` | 4,062 | `aa4fa5bb214855a337201399c2427c5023e16dee457619a8c21b837128f78814` |
+| `client.js` | 8,007 | `781812fa77769007341fa021ed59674dcd9934a3ed37be415d317c355b567c75` |
+| `locale/en.json` | 555 | `51e1adfff32f30e4501a99298231ab86743d8b953631b69678de7428e7df3f6f` |
+| `locale/zh.json` | 551 | `17e7d77b2bfd6fda1b50fbfa74e6009eb34da5d85b9ee9d4b8091ee383b169aa` |
+| `test/progress.test.mjs` | 7,008 | `befe22bbbfee13fac2f4a0462f28b0b7d7275f458a32234ab991c308945c8cda` |
+| `test/mock_h3.py` | 6,983 | `dbc82214d496b689cb5fcca88cfc58c2a44e043b84e8e40203a2d3ddcef79217` |
+| `server-patch/sglang-0.5.18-video-progress.patch` | 9,857 | `4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09` |
+| `icon.png` | 37,579 | `99bce6d543af8fdcdcb01d15d223ca64342c34a659a016b09efcdbde5fedd783` |
+| `test/plugin.test.mjs` | 4,495 | `399326560a176d8e3370461a8c7d1148c82e2d5135f760c7364b12d3493d8313` |
+
+> 第 4 节的哈希对应 0.1.1 当时的内容；本节是 0.2.0 当前内容。快照排除了 `archive/`、`dsh-image-gen/`、`ARCHIVE.md`、`.git/` 和临时文件。
+
+### 9.2 快照与校验
+
+| 项 | 值 |
+|---|---|
+| 快照 | `archive/dsh-h3-video-0.2.0-source.tar.gz` |
+| 大小 | 78,943 B |
+| SHA-256 | `5099dd66354f348a2a184a575d20a1ae8c4465a0b60bab4add17eeba2342525a` |
+| 内容 | 22 个文件：源码、`client.js`、测试、`server-patch/`、docs、locale、图标、README / CHANGELOG / LICENSE、`PROGRESS_PLAN.md` |
+| 清单 | `archive/manifest-0.2.0.json`（SHA-256 `33f3fb9f67718ca082fad5e672aae9160765d28ac8618b721e04489b6f32ba45`） |
+| 校验 | `cd archive && shasum -a 256 -c SHA256SUMS` |
+
+### 9.3 验收记录
+
+2026-12-02 在后四卡 MiniMax-H3 INT8 服务上应用了 [SGLang 进度补丁](server-patch/sglang-0.5.18-video-progress.patch)。网关为 12010，容器内引擎为 12011。两次验收请求均为 t2va、4 秒目标时长、768 短边、16:9、50 步和相同种子。
+
+| 项目 | 基线 | 补丁后 |
+| --- | ---: | ---: |
+| 服务端推理时间 | 564.99 秒 | 563.56 秒 |
+| 接口观察到的不同百分比 | 2 | 49 |
+| 终态 | completed / 100% | completed / 100% |
+
+补丁后的数值单调不降。相邻真实进度变化的间隔中位数为 10.05 秒，最大为 16.07 秒。计划中的 5 秒间隔未达到。推理耗时相差 0.25%，在 2% 验收范围内。
+
+测试中将单个任务的进度 JSON 写坏，接口和 `h3_check_video` 保留了已确认的 29%，随后继续更新至 100%。完成时进度目录已清理。输出经 ffprobe 核对为 1344×768、H.264 视频和 AAC 双声道音频。
+
+容器上的原始文件保存在 `/data/wangzy/10m_task/Minimax-H3/server-patch/original-20261202-145312`。回滚命令见 [README.md](README.md#部署-sglang-真实进度)。
+
+插件通过 7 项 Node 测试。用本机 DSH Web 和 mock H3 复验了实时和估算卡片、390 px 下的明暗主题、完成态与 MP4 文件路径。切换会话及到达终态后均停止轮询。匿名请求返回 401，已认证浏览器能读取任务状态。
+
+## 10. 0.2.1 卡片修复
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.2.1 |
+| 日期 | 2026-12-02 |
+| 问题 | `h3_generate_video` 返回含 `undefined` 字段，DSH lossless JSON 校验报 `invalid output`，工具卡片不渲染 |
+| 修复 | `valueOf` 过滤 undefined/非有限数；`progressSnapshot` 归一化 NaN/Infinity；生成执行期用 `exec.callId` + `?callId=` 轮询；已用时间从 `createdAt` 起算；逐工具注册 slot |
+| 测试 | `node --test test/`：8/8 |
+| 真实任务 | 大阪 4 秒 t2va：69% 时输出 lossless，文本 `(69%) [██████░░░░] 7m46s · ~3m45s left` |
+| 打包 | `npm pack --dry-run`：16 个文件 |
+| 快照 | `archive/dsh-h3-video-0.2.1-source.tar.gz`，80,541 B，SHA-256 `d8c1b827c0e3c09fe08117e62dfa3bc63574181212a8bc4ff0f7c3d5f520a527` |
+| 清单 | `archive/manifest-0.2.1.json`（22 个文件，SHA-256 `b69acbcfa7360df64ee0fb22973dd5cab45c15a0bedd54b7f87f2ae212b27447`） |
+| Git | 0.2.0 / 0.2.1 变更尚未提交 |
+
+### 10.1 0.2.1 文件哈希
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| `package.json` | 1,055 | `ec41f3b63a37b6feb8dcb09503eab30ac5a629139921d245ff4808c8b257617b` |
+| `README.md` | 9,692 | `b24193c2c00e52b822e11ce5db91a0c714ccfb7da0567d3224dcb0b527030e61` |
+| `CHANGELOG.md` | 2,427 | `fa4fca718ce8a6711abbb3c1206d1a177e00d23702528159a1b036388ebd30bd` |
+| `PROGRESS_PLAN.md` | 23,576 | `f0bce440390017237ab6f6264cc97a9e5cf41b5bba17d07a38b9c9c059485629` |
+| `lib/index.js` | 21,345 | `ee398c42d5ab9ac8a2be6def2ad58fb4670ada62632d56cd1e0ea1446ce2a2dc` |
+| `lib/progress.js` | 5,274 | `129412cf331b46273ccfd1c0ebd21aabb9a91717dffb8b7698d6f6480627c412` |
+| `client.js` | 8,217 | `9b986ad2fd539c2757634ad3239e396820b7d0f14c0e0a20503855862e44c716` |
+| `test/plugin.test.mjs` | 4,849 | `bd732e2722179cc9f2671a918b0abf89898f2a2584fb44ac05e2248bff52ec06` |
+| `test/progress.test.mjs` | 8,092 | `668543c16944ba2776f6885dc825a8d6b90f87259e6609d8acead390a899aff0` |
+| `lib/h3.js` | 8,676 | `8271d614a7365b1867475a6bc88822842d52f21cc47b033f3b903b1b4d379fe1` |
+| `server-patch/sglang-0.5.18-video-progress.patch` | 9,857 | `4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09` |
+| `icon.png` | 37,579 | `99bce6d543af8fdcdcb01d15d223ca64342c34a659a016b09efcdbde5fedd783` |
+
+> 第 9.1 节是 0.2.0 的哈希；本节只列 0.2.1 变更/关键文件。快照排除了 `archive/`、`dsh-image-gen/`、`videos/`、`ARCHIVE.md`、`.git/` 和临时文件。
+
+### 10.2 让卡片显示
+
+1. Host 代码更新后重启 DSH（或重新加载 profile）。
+2. 刷新 Web 页面并新建会话；client bundle 是 Web-only。
+3. 已经失败的旧调用不会补卡片：用 `h3_check_video` 重查同一 job id，或重新发起生成。
+4. 新生成在 `POST /v1/videos` 返回后几秒开始显示；默认 `wait="grace"` 不再等 90–120 秒。

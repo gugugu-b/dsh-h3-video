@@ -1,6 +1,6 @@
 {
   "name": "dsh-h3-video",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Native MiniMax-H3 video tools for DeepSeek Harness: t2va / fl2va against a local SGLang deployment, no bridge process.",
   "type": "module",
   "main": "lib/index.js",

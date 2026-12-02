@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "MiniMax-H3 video",
-    "description": "Generates 4-15 second video with synchronized stereo audio through a local SGLang MiniMax-H3 server and saves the MP4 to the session workspace. h3_generate_video submits text-to-video or animates a first frame; renders longer than the grace window return a job id that h3_check_video resumes; h3_cancel_video frees the GPU. Configure the server baseURL (or H3_BASE_URL) first. Web tool cards show generation progress and can open the completed MP4.",
+    "description": "Generates 4-15 second video with synchronized stereo audio through a local SGLang MiniMax-H3 server and saves the MP4 to the session workspace. h3_generate_video submits text-to-video or animates a first frame; renders longer than the grace window return a job id that h3_check_video resumes; h3_cancel_video frees the GPU. Configure the server baseURL (or H3_BASE_URL) first. Web tool cards show queue and generation progress; a finished clip plays inline or opens as MP4.",
     "detail": "docs/DETAIL.md"
   }
 }

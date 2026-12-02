@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- 重做工具卡片：MiniMax-H3 标识、状态胶囊、渐变大号百分比、进度条，以及任务/时长/比例/文件大小的 chips。
+- 卡片区分排队、生成、完成、失败、取消、失效六种状态；运行中带渐变高光，排队为琥珀色 indeterminate，完成变绿。
+- 完成的任务在卡片内嵌 MP4 播放器；Host 新增 owner-only `GET /api/h3-video/file?id=` 路由，支持 `Range` 拖动，只读取插件输出目录。
+- 工具输出与卡片状态新增 `task`、`aspect_ratio`、`size_bytes`，卡片可显示任务类型、时长、比例和文件大小。
+- 卡片样式使用 DSH 设计变量，适配明暗主题与窄屏；支持 `prefers-reduced-motion`。
+- 测试 8/8：新增文件路由的完整响应、`Range`、`HEAD` 与 404 用例。
+
 ## 0.2.1
 
 - **修复 `h3_generate_video` / `h3_check_video` 返回非法输出的问题。** `valueOf` 不再把 `undefined` 字段或非有限数字交给 DSH 的 lossless JSON 校验，`progressSnapshot` 对 `NaN` / `Infinity` 做归一化；此前会报 `ToolCallError: ... returned invalid output`，卡片因此不渲染。

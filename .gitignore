@@ -7,3 +7,6 @@ node_modules/
 dsh-image-gen/
 videos/
 
+# local verification artifacts
+.tmp/
+
