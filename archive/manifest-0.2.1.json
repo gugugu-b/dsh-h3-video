@@ -1,0 +1,138 @@
+{
+  "archive": "dsh-h3-video",
+  "version": "0.2.1",
+  "archivedAt": "2026-12-02T17:04:06+08:00",
+  "timezone": "Asia/Shanghai",
+  "sourcePath": "/Users/ziyue/Documents/workspace/dsh-h3-video",
+  "snapshot": {
+    "path": "archive/dsh-h3-video-0.2.1-source.tar.gz",
+    "bytes": 80541,
+    "sha256": "d8c1b827c0e3c09fe08117e62dfa3bc63574181212a8bc4ff0f7c3d5f520a527"
+  },
+  "excludes": [
+    "archive/",
+    "dsh-image-gen/",
+    "videos/",
+    "ARCHIVE.md",
+    ".git/",
+    ".DS_Store",
+    ".tmp",
+    ".npm-cache"
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 115,
+      "sha256": "4a5e872d3dda011556b47ed27028055e39254803567edfafb33e0184cf36692e"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2427,
+      "sha256": "fa4fca718ce8a6711abbb3c1206d1a177e00d23702528159a1b036388ebd30bd"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1062,
+      "sha256": "8058ee5a135b576c9f2fed68d015d533001a2f1f713af1e8e8174a62ba4c6343"
+    },
+    {
+      "path": "PROGRESS_PLAN.md",
+      "bytes": 23576,
+      "sha256": "f0bce440390017237ab6f6264cc97a9e5cf41b5bba17d07a38b9c9c059485629"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9692,
+      "sha256": "b24193c2c00e52b822e11ce5db91a0c714ccfb7da0567d3224dcb0b527030e61"
+    },
+    {
+      "path": "client.js",
+      "bytes": 8217,
+      "sha256": "9b986ad2fd539c2757634ad3239e396820b7d0f14c0e0a20503855862e44c716"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 523,
+      "sha256": "8cdf9c319055d3ad4bd6d3dc5e168d3aa5ceedfc7ed6295ac81f89d17dd43564"
+    },
+    {
+      "path": "docs/DETAIL.md",
+      "bytes": 92,
+      "sha256": "fcf2ad5ebdff86bf5c7dae7a8feddac5fb8c7183170147e861ae5b7010db9a0e"
+    },
+    {
+      "path": "docs/DETAIL.zh.md",
+      "bytes": 71,
+      "sha256": "cc652db9afafb3019cebc5a15d3aba48705fcadeccc89393e45cdde108c5bf2b"
+    },
+    {
+      "path": "docs/preview.svg",
+      "bytes": 3461,
+      "sha256": "f6360c9b1198b92932aedd1e670dede4eeb21ba6afde6908400c94e51c76bd46"
+    },
+    {
+      "path": "icon.png",
+      "bytes": 37579,
+      "sha256": "99bce6d543af8fdcdcb01d15d223ca64342c34a659a016b09efcdbde5fedd783"
+    },
+    {
+      "path": "lib/h3.js",
+      "bytes": 8676,
+      "sha256": "8271d614a7365b1867475a6bc88822842d52f21cc47b033f3b903b1b4d379fe1"
+    },
+    {
+      "path": "lib/index.js",
+      "bytes": 21345,
+      "sha256": "ee398c42d5ab9ac8a2be6def2ad58fb4670ada62632d56cd1e0ea1446ce2a2dc"
+    },
+    {
+      "path": "lib/progress.js",
+      "bytes": 5274,
+      "sha256": "129412cf331b46273ccfd1c0ebd21aabb9a91717dffb8b7698d6f6480627c412"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 555,
+      "sha256": "51e1adfff32f30e4501a99298231ab86743d8b953631b69678de7428e7df3f6f"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 551,
+      "sha256": "17e7d77b2bfd6fda1b50fbfa74e6009eb34da5d85b9ee9d4b8091ee383b169aa"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1055,
+      "sha256": "ec41f3b63a37b6feb8dcb09503eab30ac5a629139921d245ff4808c8b257617b"
+    },
+    {
+      "path": "server-patch/sglang-0.5.18-video-progress.patch",
+      "bytes": 9857,
+      "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+    },
+    {
+      "path": "test/live-run.mjs",
+      "bytes": 1165,
+      "sha256": "669fe6b1f4a9a87125591e06ecf593fa6dba954e1aad6819614ff02286455e4d"
+    },
+    {
+      "path": "test/mock_h3.py",
+      "bytes": 6983,
+      "sha256": "dbc82214d496b689cb5fcca88cfc58c2a44e043b84e8e40203a2d3ddcef79217"
+    },
+    {
+      "path": "test/plugin.test.mjs",
+      "bytes": 4849,
+      "sha256": "bd732e2722179cc9f2671a918b0abf89898f2a2584fb44ac05e2248bff52ec06"
+    },
+    {
+      "path": "test/progress.test.mjs",
+      "bytes": 8092,
+      "sha256": "668543c16944ba2776f6885dc825a8d6b90f87259e6609d8acead390a899aff0"
+    }
+  ],
+  "serverPatch": {
+    "path": "server-patch/sglang-0.5.18-video-progress.patch",
+    "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+  }
+}

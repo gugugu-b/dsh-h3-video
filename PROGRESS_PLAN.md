@@ -4,6 +4,7 @@
 > 日期：2026-12-02  
 > 目标版本：0.2.0  
 > 相关文件：README.md、ARCHIVE.md、package.json、lib/index.js、lib/h3.js
+> 0.2.1 修复：工具输出过滤 undefined/非有限数；生成执行期通过 callId 轮询卡片；已用时间从 createdAt 起算。
 
 ## 0.2.0 实施结果
 

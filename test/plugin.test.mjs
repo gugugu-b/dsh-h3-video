@@ -46,6 +46,13 @@ function fakeCtx() {
 
 const exec = (cwd) => ({ agent: { session: { header: { cwd } } }, signal: AbortSignal.timeout(60000) });
 
+function assertLossless(value) {
+  for (const [key, item] of Object.entries(value)) {
+    assert.notEqual(item, undefined, key);
+    if (typeof item === "number") assert.ok(Number.isFinite(item), key);
+  }
+}
+
 test("t2va: submit, poll, download into workspace", async () => {
   const mock = startMock();
   const dir = join(tmpdir(), "h3-plugin-test-" + Date.now());
@@ -62,6 +69,7 @@ test("t2va: submit, poll, download into workspace", async () => {
       exec(dir),
     );
     assert.equal(value.status, "completed", JSON.stringify(value));
+    assertLossless(value);
     assert.equal(value.task, "t2va");
     assert.ok(value.path && value.path.endsWith(".mp4"));
     const bytes = await readFile(value.path);
@@ -89,6 +97,7 @@ test("fl2va: first_frame becomes a keyframe condition", async () => {
       exec(dir),
     );
     assert.equal(value.status, "completed", JSON.stringify(value));
+    assertLossless(value);
     assert.equal(value.task, "fl2va");
     assert.ok(value.path);
   } finally {
@@ -110,10 +119,13 @@ test("cancel and check do not throw on a live job", async () => {
       exec(dir),
     );
     assert.equal(submitted.status, "queued", JSON.stringify(submitted));
+    assertLossless(submitted);
     const checked = await ctx.toolsMap.h3_check_video.execute({ job_id: submitted.job_id }, exec(dir));
     assert.ok(["queued", "in_progress", "completed"].includes(checked.status), JSON.stringify(checked));
+    assertLossless(checked);
     const cancelled = await ctx.toolsMap.h3_cancel_video.execute({ job_id: submitted.job_id }, exec(dir));
     assert.equal(cancelled.status, "failed");
+    assertLossless(cancelled);
   } finally {
     mock.kill();
     await rm(dir, { recursive: true, force: true });

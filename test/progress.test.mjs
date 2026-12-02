@@ -10,6 +10,13 @@ import { normalizeJob } from "../lib/h3.js";
 import { apply } from "../lib/index.js";
 import { calibratedRate, progressSnapshot, updateProgress } from "../lib/progress.js";
 
+function assertLossless(value) {
+  for (const [key, item] of Object.entries(value)) {
+    assert.notEqual(item, undefined, key);
+    if (typeof item === "number") assert.ok(Number.isFinite(item), key);
+  }
+}
+
 const auto = { progressMode: "auto", estimateStartupMs: 0, estimateAfterMs: 15_000 };
 
 test("queue shows waiting and only actual generation starts the estimate clock", () => {
@@ -70,6 +77,22 @@ test("server mode leaves zero indeterminate and recent completed durations calib
   ], 137), 120);
 });
 
+test("non-finite progress inputs are normalized instead of leaking NaN", () => {
+  const snap = progressSnapshot({
+    status: "in_progress",
+    progress: NaN,
+    expectedMs: Infinity,
+    startedAt: NaN,
+    lastServerProgress: Infinity,
+    inferenceTimeS: Infinity,
+  }, 1_000);
+  assert.equal(snap.progress, 0);
+  assert.ok(Number.isFinite(snap.elapsedMs));
+  assert.equal(snap.etaMs, undefined);
+  assert.equal(snap.serverProgress, undefined);
+  assert.equal(snap.inferenceTimeS, undefined);
+});
+
 test("Web route reports the job, coalesces polling and delivers the workspace MP4 once", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "h3-web-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -117,9 +140,10 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
     apiKey,
     outputDir: join(dir, "out"),
   });
-  const execute = { agent: { session: { header: { cwd: dir } } } };
+  const execute = { agent: { session: { header: { cwd: dir } } }, callId: "call-test" };
   const generate = tools.get("h3_generate_video");
   const submitted = await generate.execute({ prompt, wait: "none", seconds: 4 }, execute);
+  assertLossless(submitted);
   assert.equal(submitted.progress_source, "queued");
   assert.match(generate.output.render({}, submitted)[0].text, /queued, waiting /);
   assert.doesNotMatch(generate.output.render({}, submitted)[0].text, /0%/);
@@ -140,6 +164,13 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   }
   assert.equal(gets, 1);
 
+  const byCall = await route.fetch(new Request("http://localhost" + route.path + "?callId=call-test"));
+  assert.equal(byCall.status, 200);
+  const byCallBody = await byCall.json();
+  assert.equal(byCallBody.jobId, id);
+  assert.equal(byCallBody.progress, 32);
+  assert.equal(gets, 1);
+
   state = { ...state, status: "completed", progress: 100, inference_time_s: 80 };
   const check = tools.get("h3_check_video");
   const values = await Promise.all([
@@ -148,6 +179,7 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   ]);
   assert.equal(downloads, 1);
   assert.equal(values[0].path, values[1].path);
+  values.forEach(assertLossless);
   const final = await (await route.fetch(new Request(url))).json();
   assert.equal(final.source, "completed");
   assert.equal(final.progress, 100);

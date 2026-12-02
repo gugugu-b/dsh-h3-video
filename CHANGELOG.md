@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- **修复 `h3_generate_video` / `h3_check_video` 返回非法输出的问题。** `valueOf` 不再把 `undefined` 字段或非有限数字交给 DSH 的 lossless JSON 校验，`progressSnapshot` 对 `NaN` / `Infinity` 做归一化；此前会报 `ToolCallError: ... returned invalid output`，卡片因此不渲染。
+- **生成执行期间卡片就能轮询。** Host 把 `exec.callId` 写入 job 记录，`/api/h3-video/jobs` 支持 `?callId=`；Client 在 `start` 阶段没有 job id 时用 callId 轮询，拿到后切到 `?id=`。默认 `wait="grace"` 不再要等 90–120 秒才看到进度。
+- **修正已用时间。** 进行中的任务从 `createdAt` 起算，不再因为首次看到 `in_progress` 而归零。
+- 工具卡片改为逐工具 `ctx.slots.inject` 注册（与 dsh-image-gen 一致），避免生成器注册的不确定性。
+- 测试增至 **8/8**：新增 queued 输出的 lossless 断言、callId 路由和 NaN/Infinity 归一化用例。
+
 ## 0.2.0
 
 - 新增 SGLang MiniMax-H3 去噪进度补丁。视频 API 按任务 ID 返回中间百分比。

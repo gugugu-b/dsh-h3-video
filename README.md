@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的原生 MiniMax-H3 视频工具，直连内网 SGLang（无 sidecar 进程）。
 
-- 版本 0.2.0
+- 版本 0.2.1
 - 三个工具：`h3_generate_video`、`h3_check_video`、`h3_cancel_video`
 - 产物：MP4 落到 `~/.dsh/h3-video/videos/`，并复制到会话工作区 `videos/`
 
@@ -93,6 +93,10 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-vi
 ## 生成进度
 
 Web 会话中的生成、续查和取消工具都有任务卡片。展开工具记录可看到卡片。卡片每两秒查询 Host，显示排队等待或生成进度、已用时间和预计剩余时间。成片下载后，可用卡片上的 **打开 MP4**。工具的文本结果也包含进度和时间。
+
+生成执行期间，Host 会用本次工具调用的 `callId` 关联到刚提交的任务，卡片从 `POST /v1/videos` 返回后几秒开始轮询；默认 `wait="grace"` 不需要等到工具返回才看到百分比。`h3_check_video` 从一开始就能用 `job_id` 轮询。
+
+如果卡片完全不出现，先重启 DSH 并刷新 Web 页面：0.2.1 之前的输出会带 `undefined` 字段，被 DSH 判为 invalid output，卡片不会渲染。
 
 - `progressMode: auto` 优先采用服务端进度。服务端已返回 `in_progress` 且进度持续为 0 超过 15 秒时，使用标着 `est.` 的估算。
 - `progressMode: server` 使用服务端进度。`progressMode: estimate` 对生成中的任务使用估算。

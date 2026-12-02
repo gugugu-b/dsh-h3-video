@@ -45,16 +45,18 @@ window.__ModuleLoader__.load({
       return Math.floor(minutes / 60) + "h " + minutes % 60 + "m";
     }
 
-    function useJobStatus(jobId, stopped, phase) {
+    function useJobStatus(jobId, callId, stopped, phase) {
       const [loaded, setLoaded] = useState(null);
+      const key = jobId || callId;
       useEffect(() => {
-        if (!jobId || stopped) return;
+        if (!key || stopped) return;
+        const query = jobId ? "id=" + encodeURIComponent(jobId) : "callId=" + encodeURIComponent(callId);
         const controller = new AbortController();
         let timer;
         async function poll() {
           let again = false;
           try {
-            const response = await fetch("/api/h3-video/jobs?id=" + encodeURIComponent(jobId), {
+            const response = await fetch("/api/h3-video/jobs?" + query, {
               credentials: "same-origin", signal: controller.signal,
             });
             if (response.status === 503) {
@@ -64,12 +66,16 @@ window.__ModuleLoader__.load({
             if (!response.headers.get("content-type")?.includes("application/json")) return;
             const data = await response.json();
             if (controller.signal.aborted) return;
-            if (response.status === 404 && data.error === "unknown_job" && phase === "result") {
-              setLoaded({ jobId, phase, data: { status: "expired", error: "expired" } });
+            if (response.status === 404 && data.error === "unknown_job") {
+              if (phase === "result") {
+                setLoaded({ key, phase, data: { status: "expired", error: "expired" } });
+                return;
+              }
+              again = true;
               return;
             }
-            if (!response.ok || data.jobId !== jobId) return;
-            setLoaded({ jobId, phase, data });
+            if (!response.ok || !data.jobId) return;
+            setLoaded({ key, phase, data });
             again = !terminal.has(data.status);
           } catch {
             again = !controller.signal.aborted;
@@ -82,8 +88,8 @@ window.__ModuleLoader__.load({
           clearTimeout(timer);
           controller.abort();
         };
-      }, [jobId, stopped, phase]);
-      return loaded?.jobId === jobId && loaded.phase === phase ? loaded.data : undefined;
+      }, [jobId, callId, key, stopped, phase]);
+      return loaded?.key === key && loaded.phase === phase ? loaded.data : undefined;
     }
 
     function usePreparingElapsed(preparing, startedAt) {
@@ -96,14 +102,14 @@ window.__ModuleLoader__.load({
       return preparing && startedAt ? Math.max(0, now - startedAt) : undefined;
     }
 
-    function VideoCard({ block, phase, openFile }) {
+    function VideoCard({ block, phase, openFile, callId }) {
       const t = document.documentElement.lang.toLowerCase().startsWith("zh") ? zh : en;
       const isResult = phase === "result";
       const initial = isResult ? block.meta?.h3Video : undefined;
       const argumentId = block.args?.complete?.("job_id") ? block.args.text("job_id") : undefined;
       const jobId = initial?.jobId || argumentId;
       const stopped = terminal.has(initial?.status) || (isResult && block.isError);
-      const loaded = useJobStatus(jobId, stopped, phase);
+      const loaded = useJobStatus(jobId, callId, stopped, phase);
       const preparingElapsed = usePreparingElapsed(!isResult && !loaded && !initial, block.time);
 
       if (isResult && !initial && (block.isError || !loaded)) {
@@ -155,9 +161,9 @@ window.__ModuleLoader__.load({
       name: "dsh-h3-video",
       inject: ["slots"],
       apply(ctx) {
-        ctx.slots.inject(slot, function* () {
-          for (const key of tools) yield ctx.slots.register({ name: slot, key }, VideoCard);
-        });
+        for (const key of tools) {
+          ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, key }, VideoCard));
+        }
       },
     };
   },
