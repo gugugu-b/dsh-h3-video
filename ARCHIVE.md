@@ -295,4 +295,5 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 - 新增 `scripts/release.mjs`：`check`（版本/日志/标签/快照一致性）、`archive`（生成快照与清单）、`tag`、`notes`（导出发布说明）。
 - 新增 `docs/RELEASING.md`：版本号规则、八步发布流程、回滚方式。
 - 新增 `.github/workflows/test.yml`：main 分支与标签推送时在 Node 22 上跑 `npm test`。
-- GitHub 上每个版本一个 Release，正文取自 CHANGELOG 对应小节。
+- GitHub 上每个版本一个 Release，正文取自 CHANGELOG 对应小节，并附该版本的源码快照。
+- 0.1.1 原先只有 0.1.0 基线快照，本次用 `node scripts/release.mjs archive 0.1.1` 从标签补齐：`archive/dsh-h3-video-0.1.1-source.tar.gz`，56,908 B，17 个文件，清单 `archive/manifest-0.1.1.json`。至此 0.1.1 → 0.3.0 四个版本各有一份与标签逐字节对应的快照。

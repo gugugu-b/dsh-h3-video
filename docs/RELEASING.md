@@ -72,7 +72,7 @@ scripts/release.mjs 有四个子命令：
 | 命令 | 作用 | 失败行为 |
 |---|---|---|
 | check | 校验 version / CHANGELOG / tag / 快照四者一致 | 有问题以退出码 1 结束，打印每条检查结果 |
-| archive | 用 git archive 生成快照、manifest 与 SHA256SUMS | 无提交或快照校验不符时退出码 1 |
+| archive | 用 git archive 生成快照、manifest 与 SHA256SUMS；带版本号可补历史快照，例如 archive 0.1.1 | 无提交、无对应标签或快照校验不符时退出码 1 |
 | tag | 先跑 check，再打 annotated tag，正文取 CHANGELOG 段落 | 标签已存在或 check 不通过则不打 |
 | notes | 打印当前版本 CHANGELOG 段落，供 GitHub Release 使用 | 找不到小节返回 1 |
 

@@ -143,7 +143,8 @@ function check() {
 }
 
 function archive() {
-  const version = pkg().version;
+  const requested = process.argv[3];
+  const version = requested ?? pkg().version;
   const tagRef = tagName(version);
   let ref = "HEAD";
 
@@ -154,11 +155,20 @@ function archive() {
     return false;
   }
 
+  if (requested && !/^\d+\.\d+\.\d+$/.test(requested)) {
+    fail("版本号格式应为 X.Y.Z：" + requested);
+    return false;
+  }
+
   try {
     git("rev-parse", "--verify", tagRef);
     ref = tagRef;
     ok("使用 tag " + tagRef + " 作为快照来源");
   } catch {
+    if (requested) {
+      fail("补历史归档需要已有的 tag " + tagRef);
+      return false;
+    }
     warn("尚未创建 tag " + tagRef + "，按 HEAD 归档");
   }
 
