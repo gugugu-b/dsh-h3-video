@@ -1,0 +1,132 @@
+{
+  "archive": "dsh-h3-video",
+  "version": "0.3.0",
+  "archivedAt": "2026-12-02T10:04:13.955Z",
+  "timezone": "Asia/Shanghai",
+  "source": "git:v0.3.0",
+  "snapshot": {
+    "path": "archive/dsh-h3-video-0.3.0-source.tar.gz",
+    "bytes": 84361,
+    "sha256": "f33b7acc61990c57d45b1634ceea4cf8563c437e34e6d7f4b74bfcd39c4a53f9"
+  },
+  "excludes": [
+    "archive/",
+    "ARCHIVE.md"
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 153,
+      "sha256": "6281d26c1b9eeb00c8100d37525b13a25008bb71123ab69f36892e89bb9c09d4"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 3239,
+      "sha256": "7192696a2ddff1308ea06fc0d58ed45ef0e23b9751bbdcebf31d241b5dd93657"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1062,
+      "sha256": "8058ee5a135b576c9f2fed68d015d533001a2f1f713af1e8e8174a62ba4c6343"
+    },
+    {
+      "path": "PROGRESS_PLAN.md",
+      "bytes": 23576,
+      "sha256": "f0bce440390017237ab6f6264cc97a9e5cf41b5bba17d07a38b9c9c059485629"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10210,
+      "sha256": "52d61f954442530772166fffdcc0131beb89c9177c50471a7a24a3450f460921"
+    },
+    {
+      "path": "client.js",
+      "bytes": 24751,
+      "sha256": "823e707a5a1200188fab5e2b31ca5bd531ba836821b3cb10512f69b7dd463009"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 523,
+      "sha256": "8cdf9c319055d3ad4bd6d3dc5e168d3aa5ceedfc7ed6295ac81f89d17dd43564"
+    },
+    {
+      "path": "docs/DETAIL.md",
+      "bytes": 92,
+      "sha256": "fcf2ad5ebdff86bf5c7dae7a8feddac5fb8c7183170147e861ae5b7010db9a0e"
+    },
+    {
+      "path": "docs/DETAIL.zh.md",
+      "bytes": 71,
+      "sha256": "cc652db9afafb3019cebc5a15d3aba48705fcadeccc89393e45cdde108c5bf2b"
+    },
+    {
+      "path": "docs/preview.svg",
+      "bytes": 3461,
+      "sha256": "f6360c9b1198b92932aedd1e670dede4eeb21ba6afde6908400c94e51c76bd46"
+    },
+    {
+      "path": "icon.png",
+      "bytes": 37579,
+      "sha256": "99bce6d543af8fdcdcb01d15d223ca64342c34a659a016b09efcdbde5fedd783"
+    },
+    {
+      "path": "lib/h3.js",
+      "bytes": 8676,
+      "sha256": "8271d614a7365b1867475a6bc88822842d52f21cc47b033f3b903b1b4d379fe1"
+    },
+    {
+      "path": "lib/index.js",
+      "bytes": 24480,
+      "sha256": "b8de0b342fcd3000287f4ea51a8fc67b40153b2173f6750f8151d76ce1b3b509"
+    },
+    {
+      "path": "lib/progress.js",
+      "bytes": 5274,
+      "sha256": "129412cf331b46273ccfd1c0ebd21aabb9a91717dffb8b7698d6f6480627c412"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 580,
+      "sha256": "a2e92cee0fd11c3815605c51ad3dfb441ab1f00cf8d37335e49955ace249d452"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 584,
+      "sha256": "0d9f56a5bff368603a6857fd93c27f95598bdf0e00dbee7be75a0acb93790186"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1055,
+      "sha256": "04d699d2e462fcb4c61b44f23f39275e9dba84cd6cca5559378d17609c732829"
+    },
+    {
+      "path": "server-patch/sglang-0.5.18-video-progress.patch",
+      "bytes": 9857,
+      "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+    },
+    {
+      "path": "test/live-run.mjs",
+      "bytes": 1165,
+      "sha256": "669fe6b1f4a9a87125591e06ecf593fa6dba954e1aad6819614ff02286455e4d"
+    },
+    {
+      "path": "test/mock_h3.py",
+      "bytes": 6983,
+      "sha256": "dbc82214d496b689cb5fcca88cfc58c2a44e043b84e8e40203a2d3ddcef79217"
+    },
+    {
+      "path": "test/plugin.test.mjs",
+      "bytes": 4849,
+      "sha256": "bd732e2722179cc9f2671a918b0abf89898f2a2584fb44ac05e2248bff52ec06"
+    },
+    {
+      "path": "test/progress.test.mjs",
+      "bytes": 9361,
+      "sha256": "b2c13b9bfb481407843422e4f73151ec69ab49f982a30a9571c1f8485d3741ff"
+    }
+  ],
+  "serverPatch": {
+    "path": "server-patch/sglang-0.5.18-video-progress.patch",
+    "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+  }
+}

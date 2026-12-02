@@ -185,7 +185,20 @@ cd dsh-h3-video && npm test
 
 ## 归档
 
-0.1.0 快照、0.1.1 的归档和 0.2.0 的部署验收记录见 [ARCHIVE.md](ARCHIVE.md)。
+各版本的源码快照、逐文件哈希、部署验收与回滚记录见 [ARCHIVE.md](ARCHIVE.md)；`archive/` 里的快照与 git 标签一一对应。
+
+## 版本与发布
+
+版本号唯一来源是 `package.json` 的 `version`。每个版本对应一个 git 标签（`vX.Y.Z`）、一份 `archive/` 源码快照和一条 GitHub Release：
+
+| 版本 | 主题 |
+|---|---|
+| 0.3.0 | 工具卡片重做、内嵌播放器、owner-only 文件路由 |
+| 0.2.1 | 修复工具输出非法、生成期轮询、已用时间 |
+| 0.2.0 | 服务端进度补丁、估算回退、Web 进度卡片 |
+| 0.1.1 | 原生 H3 工具与 bundle 元数据 |
+
+发布流程、回滚方式和四条一致性校验见 [docs/RELEASING.md](docs/RELEASING.md)；随时可以跑 `node scripts/release.mjs check` 核对版本号、CHANGELOG 小节、标签与快照是否互相对得上。
 
 ## 许可
 

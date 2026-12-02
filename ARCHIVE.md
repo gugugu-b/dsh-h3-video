@@ -163,7 +163,7 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 | 打包 | `npm pack --dry-run`：16 个文件（新增 `client.js`、`lib/progress.js`、`server-patch/`） |
 | 源码快照 | `archive/dsh-h3-video-0.2.0-source.tar.gz`，78,943 B |
 | 逐文件清单 | `archive/manifest-0.2.0.json`（22 个文件） |
-| Git | 0.1.1 提交 `c0e02a1`；0.2.0 变更尚未提交 |
+| Git | 提交 `f809e1e`，标签 `v0.2.0` |
 
 ### 9.1 0.2.0 文件哈希
 
@@ -229,7 +229,7 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 | 打包 | `npm pack --dry-run`：16 个文件 |
 | 快照 | `archive/dsh-h3-video-0.2.1-source.tar.gz`，80,541 B，SHA-256 `d8c1b827c0e3c09fe08117e62dfa3bc63574181212a8bc4ff0f7c3d5f520a527` |
 | 清单 | `archive/manifest-0.2.1.json`（22 个文件，SHA-256 `b69acbcfa7360df64ee0fb22973dd5cab45c15a0bedd54b7f87f2ae212b27447`） |
-| Git | 0.2.0 / 0.2.1 变更尚未提交 |
+| Git | 提交 `f2bcee7`，标签 `v0.2.1` |
 
 ### 10.1 0.2.1 文件哈希
 
@@ -256,3 +256,43 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 2. 刷新 Web 页面并新建会话；client bundle 是 Web-only。
 3. 已经失败的旧调用不会补卡片：用 `h3_check_video` 重查同一 job id，或重新发起生成。
 4. 新生成在 `POST /v1/videos` 返回后几秒开始显示；默认 `wait="grace"` 不再等 90–120 秒。
+
+## 11. 0.3.0 卡片重做与版本管理
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.3.0 |
+| 日期 | 2026-12-02 |
+| 状态 | 已实现、已测试、已归档 |
+| 变更 | 工具卡片重做（六态、渐变百分比、chips）；内嵌 MP4 播放器；owner-only `GET /api/h3-video/file`（Range / HEAD / 416）；输出增加 `task` / `aspect_ratio` / `size_bytes` |
+| 测试 | `node --test test/`：8/8 |
+| 打包 | `npm pack --dry-run`：16 个文件（`client.js` 体积增长，文件数不变） |
+| 真实任务 | 大阪 4 秒 t2va（0.2.1 记录）；0.3.0 以 mock H3 与本机 DSH Web 复验卡片与播放器 |
+| 快照 | `archive/dsh-h3-video-0.3.0-source.tar.gz`，84,361 B，SHA-256 `f33b7acc61990c57d45b1634ceea4cf8563c437e34e6d7f4b74bfcd39c4a53f9` |
+| 清单 | `archive/manifest-0.3.0.json`（22 个文件） |
+| Git | 提交 `65a55d7`，标签 `v0.3.0` |
+
+### 11.1 0.3.0 关键文件哈希
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| `.gitignore` | 153 | `6281d26c1b9eeb00c8100d37525b13a25008bb71123ab69f36892e89bb9c09d4` |
+| `CHANGELOG.md` | 3,239 | `7192696a2ddff1308ea06fc0d58ed45ef0e23b9751bbdcebf31d241b5dd93657` |
+| `client.js` | 24,751 | `823e707a5a1200188fab5e2b31ca5bd531ba836821b3cb10512f69b7dd463009` |
+| `lib/index.js` | 24,480 | `b8de0b342fcd3000287f4ea51a8fc67b40153b2173f6750f8151d76ce1b3b509` |
+| `lib/progress.js` | 5,274 | `129412cf331b46273ccfd1c0ebd21aabb9a91717dffb8b7698d6f6480627c412` |
+| `locale/en.json` | 580 | `a2e92cee0fd11c3815605c51ad3dfb441ab1f00cf8d37335e49955ace249d452` |
+| `locale/zh.json` | 584 | `0d9f56a5bff368603a6857fd93c27f95598bdf0e00dbee7be75a0acb93790186` |
+| `package.json` | 1,055 | `04d699d2e462fcb4c61b44f23f39275e9dba84cd6cca5559378d17609c732829` |
+| `README.md` | 10,210 | `52d61f954442530772166fffdcc0131beb89c9177c50471a7a24a3450f460921` |
+| `test/progress.test.mjs` | 9,361 | `b2c13b9bfb481407843422e4f73151ec69ab49f982a30a9571c1f8485d3741ff` |
+
+> 完整 22 条见 `archive/manifest-0.3.0.json`。快照由 `node scripts/release.mjs archive` 从标签生成，排除了 `archive/` 与 `ARCHIVE.md`。
+
+### 11.2 版本管理落地
+
+- 0.1.1 → 0.3.0 的历史按版本重建为四个提交，每个版本一个 annotated tag：`v0.1.1` `v0.2.0` `v0.2.1` `v0.3.0`。0.2.0 / 0.2.1 提交的内容取自当时归档的快照，逐文件哈希与 `manifest-0.2.0.json` / `manifest-0.2.1.json` 完全一致。
+- 新增 `scripts/release.mjs`：`check`（版本/日志/标签/快照一致性）、`archive`（生成快照与清单）、`tag`、`notes`（导出发布说明）。
+- 新增 `docs/RELEASING.md`：版本号规则、八步发布流程、回滚方式。
+- 新增 `.github/workflows/test.yml`：main 分支与标签推送时在 Node 22 上跑 `npm test`。
+- GitHub 上每个版本一个 Release，正文取自 CHANGELOG 对应小节。
