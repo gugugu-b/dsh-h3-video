@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """A strict stand-in for SGLang's MiniMax-H3 /v1/videos contract.
 
-Used by test_bridge.py to prove that the bridge converts the OpenAI shape into
-a request H3 actually accepts. It enforces the same rules the real server does
+Used by the plugin tests to enforce the same rules as the real server
 (source: minimax_h3/video_adapter.py, request_validation.py):
 
   * task is required and must be t2va / fl2va / ref2va
@@ -23,6 +22,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 JOBS = {}
+PROGRESS = os.environ.get("H3_MOCK_PROGRESS", "40")
+START_AFTER = float(os.environ.get("H3_MOCK_START_AFTER", "0.8"))
+FINISH_AFTER = float(os.environ.get("H3_MOCK_FINISH_AFTER", "2.5"))
 LOCK = threading.Lock()
 FAKE_MP4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 200
 ASPECTS = {"21:9", "16:9", "4:3", "1:1", "3:4", "9:16"}
@@ -106,12 +108,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not job:
                     return self._json(404, {"error": {"message": "no such job"}})
                 elapsed = time.time() - job["created"]
-                if elapsed > 2.5:
-                    job["status"] = "completed"
-                    job["progress"] = 100
-                elif elapsed > 0.8:
-                    job["status"] = "in_progress"
-                    job["progress"] = 40
+                if job["status"] not in {"completed", "cancelled", "failed"}:
+                    if elapsed > FINISH_AFTER:
+                        job["status"] = "completed"
+                        job["progress"] = 100
+                        job["completed_at"] = time.time()
+                        job["inference_time_s"] = FINISH_AFTER - START_AFTER
+                    elif elapsed > START_AFTER:
+                        job["status"] = "in_progress"
+                        job["progress"] = int(PROGRESS)
+                        job["started_at"] = job["created"] + START_AFTER
                 snapshot = dict(job)
             return self._json(200, snapshot)
         return self._json(404, {"error": {"message": "not found"}})

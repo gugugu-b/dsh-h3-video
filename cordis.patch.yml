@@ -13,3 +13,7 @@
         waitGraceMs: 90000
         jobTimeoutMs: 1800000
         workspaceFolder: videos
+        progressMode: auto
+        estimateSecondsPerOutputSecond: 137
+        estimateStartupMs: 20000
+        estimateAfterMs: 15000

@@ -1,20 +1,23 @@
 {
   "name": "dsh-h3-video",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Native MiniMax-H3 video tools for DeepSeek Harness: t2va / fl2va against a local SGLang deployment, no bridge process.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.png",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
+    "server-patch",
     "icon.png",
     "README.md",
     "CHANGELOG.md",
@@ -23,6 +26,13 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
     }
   },
   "engines": {

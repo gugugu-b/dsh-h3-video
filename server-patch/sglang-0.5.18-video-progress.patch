@@ -1,0 +1,252 @@
+diff --git a/python/sglang/multimodal_gen/runtime/entrypoints/openai/video_api.py b/python/sglang/multimodal_gen/runtime/entrypoints/openai/video_api.py
+--- a/python/sglang/multimodal_gen/runtime/entrypoints/openai/video_api.py
++++ b/python/sglang/multimodal_gen/runtime/entrypoints/openai/video_api.py
+@@ -47,6 +47,7 @@
+ from sglang.multimodal_gen.runtime.entrypoints.utils import prepare_request
+ from sglang.multimodal_gen.runtime.pipelines_core.schedule_batch import Req
+ from sglang.multimodal_gen.runtime.server_args import get_global_server_args
++from sglang.multimodal_gen.runtime.utils import video_progress
+ from sglang.multimodal_gen.runtime.utils.logging_utils import init_logger
+ from sglang.srt.observability.trace import extract_trace_headers
+ 
+@@ -548,6 +549,7 @@
+             },
+         )
+     finally:
++        video_progress.clear(job_id)
+         try:
+             await asyncio.to_thread(
+                 batch.sampling_params.cleanup_video_request,
+@@ -883,6 +885,10 @@
+         raise
+ 
+     assert batch is not None
++    video_progress.register(request_id)
++    if scheduler_batches and len(scheduler_batches) > 1:
++        for output_batch in scheduler_batches:
++            output_batch.extra["video_progress_output_count"] = len(scheduler_batches)
+     # Enqueue the job asynchronously and return immediately
+     _start_video_job(
+         request_id,
+@@ -897,6 +903,15 @@
+     return VideoResponse(**job)
+ 
+ 
++def _with_live_progress(job: dict) -> dict:
++    if job["status"] not in {"queued", "in_progress"}:
++        return job
++    progress = video_progress.read(job["id"])
++    if progress is None or progress <= (job.get("progress") or 0):
++        return job
++    return {**job, "status": "in_progress", "progress": progress}
++
++
+ @router.get("", response_model=VideoListResponse)
+ async def list_videos(
+     after: Optional[str] = Query(None),
+@@ -904,7 +919,7 @@
+     order: Optional[str] = Query("desc"),
+ ):
+     jobs = await VIDEO_STORE.list_page(after=after, limit=limit, order=order)
+-    items = [VideoResponse(**job) for job in jobs]
++    items = [VideoResponse(**_with_live_progress(job)) for job in jobs]
+     return VideoListResponse(data=items)
+ 
+ 
+@@ -913,7 +928,7 @@
+     job = await VIDEO_STORE.get(video_id)
+     if not job:
+         raise HTTPException(status_code=404, detail="Video not found")
+-    return VideoResponse(**job)
++    return VideoResponse(**_with_live_progress(job))
+ 
+ 
+ # TODO: support aborting a job.
+@@ -922,6 +937,7 @@
+     job = await VIDEO_STORE.pop(video_id)
+     if not job:
+         raise HTTPException(status_code=404, detail="Video not found")
++    video_progress.clear(video_id)
+     # Mark as deleted in response semantics
+     job["status"] = "deleted"
+     return VideoResponse(**job)
+diff --git a/python/sglang/multimodal_gen/runtime/pipelines_core/stages/model_specific_stages/minimax_h3/stages/denoising.py b/python/sglang/multimodal_gen/runtime/pipelines_core/stages/model_specific_stages/minimax_h3/stages/denoising.py
+--- a/python/sglang/multimodal_gen/runtime/pipelines_core/stages/model_specific_stages/minimax_h3/stages/denoising.py
++++ b/python/sglang/multimodal_gen/runtime/pipelines_core/stages/model_specific_stages/minimax_h3/stages/denoising.py
+@@ -38,6 +38,7 @@
+ from sglang.multimodal_gen.runtime.platforms import current_platform
+ from sglang.srt.utils import is_hcu
+ from sglang.multimodal_gen.runtime.server_args import ServerArgs
++from sglang.multimodal_gen.runtime.utils import video_progress
+ from sglang.multimodal_gen.runtime.utils.logging_utils import init_logger
+ from sglang.multimodal_gen.runtime.utils.nvtx_pytorch_hooks import maybe_nvtx_range
+ from sglang.multimodal_gen.runtime.utils.perf_logger import StageProfiler
+@@ -678,17 +679,26 @@
+                 device=device,
+             )
+             initial_video, initial_audio = _expand_initial_rows(ctx, positive)
++            total_steps = len(sigmas_video) - 1
++            job_id = batch.extra.get("parent_request_id") or batch.request_id
++            output_index = batch.extra.get("output_index", 0)
++            output_count = batch.extra.get("video_progress_output_count", 1)
+             with (
+                 maybe_nvtx_range("denoising_loop", self.current_use_nvtx),
+                 self.progress_bar(
+-                    total=len(sigmas_video) - 1,
++                    total=total_steps,
+                     batch=batch,
+                     desc="minimax_h3 denoise",
+                 ) as progress_bar,
+             ):
+ 
+-                def on_step(_step, _video_rows, _audio_rows):
++                def on_step(step, _video_rows, _audio_rows):
+                     progress_bar.update()
++                    # The terminal bar is enabled only on the main rank and outside warmup.
++                    if not progress_bar.disable:
++                        done = output_index * total_steps + step + 1
++                        progress = round(100 * done / (total_steps * output_count))
++                        video_progress.publish(job_id, progress)
+                     if not batch.is_warmup:
+                         self.step_profile()
+ 
+diff --git a/python/sglang/multimodal_gen/runtime/utils/video_progress.py b/python/sglang/multimodal_gen/runtime/utils/video_progress.py
+new file mode 100644
+--- /dev/null
++++ b/python/sglang/multimodal_gen/runtime/utils/video_progress.py
+@@ -0,0 +1,135 @@
++"""Video progress shared by the HTTP process and its scheduler."""
++
++from __future__ import annotations
++
++import json
++import logging
++import os
++import re
++import shutil
++import stat
++import tempfile
++import time
++import uuid
++from contextlib import suppress
++from pathlib import Path
++
++logger = logging.getLogger(__name__)
++_ROOT = Path(
++    os.environ.get("SGLANG_VIDEO_PROGRESS_DIR")
++    or Path(tempfile.gettempdir()) / "sglang-video-progress"
++)
++_REQUEST_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
++_MIN_INTERVAL_S = 1.0
++_RETENTION_S = 24 * 60 * 60
++_next_prune = 0.0
++_seen_progress: dict[str, int] = {}
++
++
++def _job_dir(request_id: str | None) -> Path | None:
++    if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
++        return None
++    return _ROOT / request_id
++
++
++def _prune() -> None:
++    global _next_prune
++    now = time.monotonic()
++    if now < _next_prune:
++        return
++    _next_prune = now + 3600
++    cutoff = time.time() - _RETENTION_S
++    for path in _ROOT.iterdir():
++        if not (_REQUEST_ID.fullmatch(path.name) or path.name.startswith(".cleared-")):
++            continue
++        with suppress(OSError):
++            info = path.lstat()
++            if stat.S_ISDIR(info.st_mode) and info.st_mtime < cutoff:
++                shutil.rmtree(path, ignore_errors=True)
++
++
++def register(request_id: str) -> None:
++    """Reserve a progress directory for a request admitted by the video API."""
++    directory = _job_dir(request_id)
++    if directory is None:
++        return
++    try:
++        _ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
++        info = _ROOT.lstat()
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or info.st_uid != os.geteuid()
++            or info.st_mode & 0o077
++        ):
++            raise PermissionError("Video progress directory must be private to the worker UID")
++        _prune()
++        directory.mkdir(mode=0o700, exist_ok=True)
++    except OSError as error:
++        logger.warning("Could not initialize video progress: %s", error)
++
++
++def _load(path: Path) -> tuple[int, float] | None:
++    try:
++        data = json.loads(path.read_text(encoding="utf-8"))
++        progress = data["progress"]
++        if type(progress) is int and 1 <= progress <= 99:
++            return progress, float(data["updated_at"])
++    except (OSError, ValueError, TypeError, KeyError):
++        pass
++    return None
++
++
++def publish(request_id: str | None, progress: int) -> None:
++    """Publish completed denoising steps without delaying generation on failure."""
++    directory = _job_dir(request_id)
++    if directory is None:
++        return
++    temporary = None
++    try:
++        if not directory.is_dir():
++            return
++        path = directory / "progress.json"
++        progress = max(1, min(99, progress))
++        updated_at = time.time()
++        previous = _load(path)
++        if previous and (
++            progress <= previous[0] or 0 <= updated_at - previous[1] < _MIN_INTERVAL_S
++        ):
++            return
++        with tempfile.NamedTemporaryFile(
++            mode="w", encoding="utf-8", dir=directory, delete=False
++        ) as stream:
++            temporary = Path(stream.name)
++            json.dump({"progress": progress, "updated_at": updated_at}, stream)
++        temporary.replace(path)
++    except FileNotFoundError:
++        # Completion or deletion may retire this directory while a step runs.
++        pass
++    except OSError as error:
++        logger.warning("Could not publish video progress: %s", error)
++    finally:
++        if temporary is not None:
++            with suppress(OSError):
++                temporary.unlink(missing_ok=True)
++
++
++def read(request_id: str) -> int | None:
++    directory = _job_dir(request_id)
++    if directory is None:
++        return None
++    snapshot = _load(directory / "progress.json")
++    if snapshot:
++        _seen_progress[request_id] = max(_seen_progress.get(request_id, 0), snapshot[0])
++    return _seen_progress.get(request_id)
++
++
++def clear(request_id: str) -> None:
++    directory = _job_dir(request_id)
++    if directory is None:
++        return
++    _seen_progress.pop(request_id, None)
++    # Retire the name first so an in-flight scheduler write cannot recreate it.
++    retired = _ROOT / (".cleared-" + uuid.uuid4().hex)
++    with suppress(OSError):
++        directory.rename(retired)
++        shutil.rmtree(retired, ignore_errors=True)

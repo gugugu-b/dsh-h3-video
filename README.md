@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的原生 MiniMax-H3 视频工具，直连内网 SGLang（无 sidecar 进程）。
 
-- 版本：0.1.1（运行时代码与 0.1.0 一致，仅补齐 DSH 打包与展示元数据）
+- 版本 0.2.0
 - 三个工具：`h3_generate_video`、`h3_check_video`、`h3_cancel_video`
 - 产物：MP4 落到 `~/.dsh/h3-video/videos/`，并复制到会话工作区 `videos/`
 
@@ -43,7 +43,7 @@ SGLang 的 `/v1/videos` 路径和 OpenAI 一样，但 MiniMax-H3 的请求体是
 dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-video
 ```
 
-> profile 里当前链接的是旧目录 `.../workspace/deepseek/dsh-h3-video`。两者包名相同，切换前先移除旧的 `dsh-h3-video`，再添加本目录；不要同时保留两个同名 link。
+> 如果 profile 已链接同名插件的另一份副本，请先移除那个链接，再添加本目录。
 
 装完确认 `~/.dsh/profiles/desktop/package.json` 的 `dependencies` 与 `dsh.profile.bundles` 都有 `dsh-h3-video`，重启桌面版，**新建会话**（预设懒挂载）。
 
@@ -64,6 +64,10 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-vi
     waitGraceMs: 120000
     jobTimeoutMs: 1800000
     workspaceFolder: videos
+    progressMode: auto
+    estimateSecondsPerOutputSecond: 137
+    estimateStartupMs: 20000
+    estimateAfterMs: 15000
 ```
 
 - 不想把 key 写进 YAML：删掉 `apiKey`，改用环境变量 `H3_API_KEY`（或 `apiKeyEnv` 指定的名字）。
@@ -86,6 +90,26 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-vi
 - `seed`：可选整数
 - `wait`：`grace` / `until_done` / `none`
 
+## 生成进度
+
+Web 会话中的生成、续查和取消工具都有任务卡片。展开工具记录可看到卡片。卡片每两秒查询 Host，显示排队等待或生成进度、已用时间和预计剩余时间。成片下载后，可用卡片上的 **打开 MP4**。工具的文本结果也包含进度和时间。
+
+- `progressMode: auto` 优先采用服务端进度。服务端已返回 `in_progress` 且进度持续为 0 超过 15 秒时，使用标着 `est.` 的估算。
+- `progressMode: server` 使用服务端进度。`progressMode: estimate` 对生成中的任务使用估算。
+- 估算按最近五次有推理耗时的任务校准，取每秒成片实际耗时的中位数。若首个实时值低于已显示的估算，冻结估算条并同时显示实际值，等实时值追上后切换。
+- `queued` 始终显示等待时间。旧版服务只有在任务完成时更新状态的情况下，卡片会继续显示排队，直到服务端报告新状态。
+- Host 通过 DSH 已认证的 `GET /api/h3-video/jobs?id=<jobId>` 返回已记录任务的状态。浏览器使用 Host 的会话认证。
+
+### 部署 SGLang 真实进度
+
+[服务端补丁](server-patch/sglang-0.5.18-video-progress.patch)针对海光 DTK 的 SGLang 0.5.18 MiniMax-H3 fork。它按当前请求 ID 发布实际完成的去噪步数，解码和写视频期间保留 99%，完成时返回 100%。
+
+在源码仓库根目录用 `git apply --check` 验证补丁，再用 `git apply` 应用。在容器内从 Python 的 `dist-packages` 目录执行时使用 `git apply -p2`。升级和回滚后都要重启对应 SGLang 服务，回滚使用相同参数加 `-R`。
+
+HTTP 进程和采样 worker 共用私有的 `/tmp/sglang-video-progress`。可以为两者配置同一个 `SGLANG_VIDEO_PROGRESS_DIR`。目录应由进程 UID 持有，权限为 0700。终态记录清理进度文件，异常退出留下的目录超过 24 小时后，会在后续任务提交时清理。
+
+进度在每步计算完成后更新，API 和卡片轮询间隔为两秒。设备单步耗时会影响两次百分比变化的间隔。
+
 ## 运行时行为
 
 - 任务记录存在 `~/.dsh/h3-video/jobs.json`（最近 50 条），跨会话可查。
@@ -97,11 +121,14 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/dsh-h3-vi
 
 ```text
 dsh-h3-video/
-├── package.json          # bundle 清单：exports / files / dsh.bundle.patch
+├── package.json          # bundle 清单与 Web client 声明
+├── client.js             # 会话工具卡片
+├── server-patch/         # 适用于现场 SGLang fork 的真实进度补丁
 ├── cordis.patch.yml      # 插件行与默认配置
 ├── lib/
 │   ├── index.js          # 工具注册、job 账本、下载与工作区投递
-│   └── h3.js             # H3 协议客户端：发现、校验、提交、轮询、下载
+│   ├── h3.js             # H3 协议客户端：发现、校验、提交、轮询、下载
+│   └── progress.js       # 进度优先级、估算与耗时
 ├── locale/               # 插件管理器展示元数据
 │   ├── en.json
 │   └── zh.json
@@ -111,7 +138,8 @@ dsh-h3-video/
 │   └── preview.svg
 ├── icon.png              # 512x512 透明图标（MiniMax-H3-Image 生成）
 ├── test/
-│   ├── plugin.test.mjs   # 3 条端到端用例（mock H3）
+│   ├── plugin.test.mjs   # 工具端到端用例（mock H3）
+│   ├── progress.test.mjs # 进度状态、估算、Host 路由与下载
 │   ├── mock_h3.py        # 严格实现 H3 校验规则的假服务
 │   └── live-run.mjs      # 对真实服务跑一次的手工脚本
 ├── README.md
@@ -128,7 +156,7 @@ cd dsh-h3-video && npm test
 # 等价于 node --test test/
 ```
 
-`test/mock_h3.py` 按 H3 的校验规则严格实现（拒 fps/negative_prompt、强制 task/target、fl2va 必须有 keyframe），3 条用例覆盖：t2va 全链路、fl2va 首帧、取消/续查。
+`test/mock_h3.py` 校验 H3 请求格式，工具用例覆盖 t2va、fl2va 和取消/续查。进度用例覆盖排队、实时值、估算、完成及 Host 路由。设置 `H3_MOCK_PROGRESS=0` 可以模拟只报 `in_progress/0` 的服务。
 
 ## 兼容性
 
@@ -139,13 +167,12 @@ cd dsh-h3-video && npm test
 ## 限制
 
 - 只支持 t2va 和 fl2va；Ref2VA（参考图/参考视频）未暴露。server 的 `--model-variant` 必须 advertise 对应 task，否则工具会直接报 supported 列表
-- 没有客户端卡片：结果是文本 + MP4 路径（可让 agent 用 `present` 展示）。要内嵌播放器得再加一个 client bundle
 - 首帧 20 MB 上限，转 data URI 发给 SGLang
 - 任务记录存在 `~/.dsh/h3-video/jobs.json`（最近 50 条）；SGLang 重启后旧 job id 失效
 
 ## 归档
 
-本次整理把项目补齐为符合 DSH 插件开发要求的 bundle：`locale/`、`icon.png`、`docs/` 详情页与 `package.json` 的 `exports`/`files` 均已就位，运行时代码未改。原始 0.1.0 快照、逐文件 SHA-256、安装与回滚步骤见 [ARCHIVE.md](ARCHIVE.md)（本地归档记录，不随包发布）。
+0.1.0 快照、0.1.1 的归档和 0.2.0 的部署验收记录见 [ARCHIVE.md](ARCHIVE.md)。
 
 ## 许可
 
