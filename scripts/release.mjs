@@ -35,7 +35,9 @@ const fail = (message) => {
 };
 
 function git(...args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8" });
+  // stderr 静音：探测型调用（rev-parse --verify）在没有对应引用时会写 fatal，
+  // 但那是正常分支，由调用方按返回值处理。
+  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 }
 
 function gitBuffer(...args) {

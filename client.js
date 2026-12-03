@@ -12,29 +12,33 @@ window.__ModuleLoader__.load({
     const en = {
       title: "MiniMax-H3 video",
       preparing: "Preparing", queued: "Queued", in_progress: "Generating", completed: "Completed",
-      failed: "Failed", cancelled: "Cancelled", expired: "Expired",
+      failed: "Failed", aborted: "Interrupted", cancelled: "Cancelled", expired: "Expired",
       waiting: "Waiting", elapsed: "Elapsed", total: "Total", eta: "Remaining",
       live: "Live", estimate: "est.", done: "Done",
       open: "Open MP4", error: "Video generation failed",
+      list: "Recent jobs", listLoading: "Reading recent jobs…", noJobs: "No local jobs",
       label: "Video generation progress", video: "Generated video",
       noPreview: "Preview unavailable", noFile: "Video file is not available",
       taskT2va: "Text to video", taskFl2va: "First-frame animation", taskOther: "Video",
       seconds: "s", queuedHint: "Waiting for a GPU slot",
       expiredHint: "The server no longer keeps this job.", cancelledHint: "Generation was cancelled.",
+      abortedHint: "The tool call was aborted by the outer timeout. The job may still be running; check it with h3_check_video.",
       preparingHint: "Submitting to the H3 server",
     };
     const zh = {
       title: "MiniMax-H3 视频",
       preparing: "准备中", queued: "排队中", in_progress: "生成中", completed: "已完成",
-      failed: "失败", cancelled: "已取消", expired: "已失效",
+      failed: "失败", aborted: "已中断", cancelled: "已取消", expired: "已失效",
       waiting: "已等待", elapsed: "已用", total: "总用时", eta: "预计剩余",
       live: "实时", estimate: "估算", done: "完成",
       open: "打开 MP4", error: "视频生成失败",
+      list: "最近任务", listLoading: "正在读取最近任务…", noJobs: "没有本地任务",
       label: "视频生成进度", video: "生成的视频",
       noPreview: "暂无预览", noFile: "视频文件不可用",
       taskT2va: "文生视频", taskFl2va: "首帧动画", taskOther: "视频",
       seconds: " 秒", queuedHint: "等待 GPU 空闲",
       expiredHint: "服务端已不保留这个任务。", cancelledHint: "生成已取消。",
+      abortedHint: "工具调用被外层超时中断。任务可能仍在服务端运行，可用 h3_check_video 续查。",
       preparingHint: "正在提交到 H3 服务",
     };
 
@@ -88,7 +92,36 @@ window.__ModuleLoader__.load({
       ".h3v-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4c78ff);outline-offset:2px}",
       ".h3v-button svg{width:13px;height:13px}",
       ".h3v-error{padding:8px 10px;border:1px solid rgba(239,68,68,.2);border-radius:8px;background:rgba(239,68,68,.07);color:var(--dsw-alias-label-error,#b91c1c);font-size:11.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:96px;overflow:auto}",
+      ".h3v-error.is-aborted{border-color:rgba(217,119,6,.24);background:rgba(217,119,6,.07);color:var(--dsw-alias-state-warn-label,#b45309)}",
       ".h3v-hint{font-size:11.5px;color:var(--dsw-alias-label-tertiary,#7b818b)}",
+      ".h3v-compact{box-sizing:border-box;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:7px 10px;border:1px solid var(--dsw-alias-border-l2,#e6e9ef);border-radius:9px;background:var(--dsw-alias-bg-layer-3,#fff);color:var(--dsw-alias-label-primary,#111827);font-size:11.5px;line-height:1.4}",
+      ".h3v-compact .h3v-icon{width:24px;height:24px;border-radius:7px;box-shadow:none;animation:none}",
+      ".h3v-compact .h3v-icon svg{width:14px;height:14px}",
+      ".h3v-compact-title{font-weight:650;font-size:12px;white-space:nowrap}",
+      ".h3v-compact-pct{font-weight:650;font-variant-numeric:tabular-nums;color:var(--h3v-accent,#2563eb)}",
+      ".h3v-compact-meta{color:var(--dsw-alias-label-tertiary,#7b818b);font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}",
+      ".h3v-compact-meta.is-error{color:var(--dsw-alias-label-error,#b91c1c)}",
+      ".h3v-compact-meta.is-warn{color:var(--dsw-alias-state-warn-label,#b45309)}",
+      ".h3v-compact-bar{flex:none;width:56px;height:4px;border-radius:999px;background:var(--dsw-alias-bg-layer-2,#edf0f5);overflow:hidden}",
+      ".h3v-compact-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4f7cff,#7c5cff)}",
+      ".h3v-compact[data-status='in_progress']{--h3v-accent:#2563eb}",
+      ".h3v-compact[data-status='queued']{--h3v-accent:#b45309}",
+      ".h3v-compact[data-status='completed']{--h3v-accent:#15803d}",
+      ".h3v-compact[data-status='failed']{--h3v-accent:#b91c1c}",
+      ".h3v-compact[data-status='cancelled'],.h3v-compact[data-status='expired']{--h3v-accent:#64748b}",
+      ".h3v-compact[data-status='completed'] .h3v-pill{color:#15803d;background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.18)}",
+      ".h3v-compact[data-status='failed'] .h3v-pill{color:#b91c1c;background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18)}",
+      ".h3v-compact[data-status='queued'] .h3v-pill{color:#b45309;background:rgba(217,119,6,.09);border-color:rgba(217,119,6,.16)}",
+      ".h3v-compact[data-status='in_progress'] .h3v-pill{color:#2563eb;background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.14)}",
+      ".h3v-compact[data-status='cancelled'] .h3v-pill,.h3v-compact[data-status='expired'] .h3v-pill{color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.16)}",
+      ".h3v-compact[data-status='completed'] .h3v-compact-bar span{background:linear-gradient(90deg,#22c55e,#16a34a)}",
+      ".h3v-compact[data-status='queued'] .h3v-compact-bar span{background:linear-gradient(90deg,#f59e0b,#d97706)}",
+      ".h3v-compact[data-status='failed'] .h3v-compact-bar span{background:linear-gradient(90deg,#ef4444,#dc2626)}",
+      ".h3v-compact[data-status='cancelled'] .h3v-compact-bar span,.h3v-compact[data-status='expired'] .h3v-compact-bar span{background:var(--dsw-alias-label-dimmed,#94a3b8)}",
+      ".h3v-compact .h3v-button{padding:4px 8px;font-size:11px;border-radius:6px}",
+      ".h3v-list-text{margin:0;flex:1 0 100%;max-height:140px;overflow:auto;padding:4px 0 0;font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--dsw-alias-label-secondary,#5b6472);white-space:pre-wrap;overflow-wrap:anywhere}",
+      ".h3v-compact[data-status='aborted']{--h3v-accent:var(--dsw-alias-state-warn-label,#b45309)}",
+      ".h3v-compact[data-status='aborted'] .h3v-pill{color:var(--dsw-alias-state-warn-label,#b45309);background:rgba(217,119,6,.09);border-color:rgba(217,119,6,.16)}",
       ".h3v-card[data-status='in_progress']{--h3v-accent:#2563eb}",
       ".h3v-card[data-status='queued']{--h3v-accent:#b45309}",
       ".h3v-card[data-status='completed']{--h3v-accent:#15803d}",
@@ -100,6 +133,8 @@ window.__ModuleLoader__.load({
       ".h3v-card[data-status='completed'] .h3v-pill{color:#15803d;background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.18)}",
       ".h3v-card[data-status='failed'] .h3v-pill{color:#b91c1c;background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18)}",
       ".h3v-card[data-status='cancelled'] .h3v-pill,.h3v-card[data-status='expired'] .h3v-pill{color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.16)}",
+      ".h3v-card[data-status='aborted']{--h3v-accent:var(--dsw-alias-state-warn-label,#b45309)}",
+      ".h3v-card[data-status='aborted'] .h3v-pill{color:var(--dsw-alias-state-warn-label,#b45309);background:rgba(217,119,6,.09);border-color:rgba(217,119,6,.16)}",
       ".h3v-card[data-status='in_progress'] .h3v-icon,.h3v-card[data-status='preparing'] .h3v-icon{animation:h3v-breathe 2.4s ease-in-out infinite}",
       ".h3v-card[data-status='in_progress'] .h3v-dot,.h3v-card[data-status='queued'] .h3v-dot{animation:h3v-pulse 1.2s ease-in-out infinite}",
       "@keyframes h3v-shine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}",
@@ -214,24 +249,92 @@ window.__ModuleLoader__.load({
       return preparing && startedAt ? Math.max(0, now - startedAt) : undefined;
     }
 
-    function VideoCard({ block, phase, openFile, callId }) {
+    const fullCards = new Set();
+    const latestChecks = new Map();
+    const visibilityListeners = new Set();
+
+    function notifyVisibility() {
+      for (const listener of [...visibilityListeners]) listener();
+    }
+
+    function registerFullCard(jobId) {
+      if (!jobId || fullCards.has(jobId)) return;
+      fullCards.add(jobId);
+      notifyVisibility();
+    }
+
+    function registerLatestCheck(jobId, callId, time) {
+      if (!jobId || !callId) return;
+      const at = Number(time) || 0;
+      const previous = latestChecks.get(jobId);
+      if (previous && previous.time > at) return;
+      if (previous && previous.callId === callId) return;
+      latestChecks.set(jobId, { callId, time: at });
+      notifyVisibility();
+    }
+
+    function cardVisible(jobId, callId, fullCard) {
+      if (fullCard || !jobId) return true;
+      if (fullCards.has(jobId)) return false;
+      const latest = latestChecks.get(jobId);
+      return latest === undefined || latest.callId === callId;
+    }
+
+    function useCardVisibility(jobId, callId, time, fullCard) {
+      const [visible, setVisible] = useState(() => cardVisible(jobId, callId, fullCard));
+      useEffect(() => {
+        if (fullCard) {
+          registerFullCard(jobId);
+          return;
+        }
+        registerLatestCheck(jobId, callId, time);
+        const update = () => setVisible(cardVisible(jobId, callId, fullCard));
+        visibilityListeners.add(update);
+        update();
+        return () => { visibilityListeners.delete(update); };
+      }, [jobId, callId, time, fullCard]);
+      return visible;
+    }
+
+    function VideoCard({ block, phase, openFile, callId, toolName }) {
       const t = document.documentElement.lang.toLowerCase().startsWith("zh") ? zh : en;
       const isResult = phase === "result";
       const initial = isResult ? block.meta?.h3Video : undefined;
-      const argumentId = block.args?.complete?.("job_id") ? block.args.text("job_id") : undefined;
+      const argumentIdRaw = block.args?.complete?.("job_id") ? block.args.text("job_id") : undefined;
+      const argumentId = argumentIdRaw && argumentIdRaw.trim() ? argumentIdRaw.trim() : undefined;
       const jobId = initial?.jobId || argumentId;
-      const stopped = terminal.has(initial?.status) || (isResult && block.isError);
-      const loaded = useJobStatus(jobId, callId, stopped, phase);
-      const preparingElapsed = usePreparingElapsed(!isResult && !loaded && !initial, block.time);
+      const listCall = toolName === "h3_check_video" && !jobId && !(isResult && block.isError);
+      const stopped = listCall || terminal.has(initial?.status) || (isResult && block.isError);
+      const loaded = useJobStatus(jobId, listCall ? undefined : callId, stopped, phase);
+      const preparingElapsed = usePreparingElapsed(!listCall && !isResult && !loaded && !initial, block.time);
       const [videoFailed, setVideoFailed] = useState(false);
 
       useEffect(() => {
         setVideoFailed(false);
       }, [jobId]);
 
+      const fullCard = toolName === "h3_generate_video";
+      const visible = useCardVisibility(jobId, callId, block.time, fullCard);
+      const contentText = block.content?.filter((part) => part.type === "text").map((part) => part.text).join("\n").trim();
+      if (!visible) return null;
+
+      if (listCall) {
+        const rawList = contentText || (isResult ? "" : t.listLoading);
+        const listText = rawList.replace(/^H3\s+job\s+- list\s*\n?/, "") || (isResult ? t.noJobs : t.listLoading);
+        return h("section", { className: "h3v-compact h3v-list", "data-status": "list", "aria-label": t.list },
+          h("span", { className: "h3v-icon", "aria-hidden": "true" }, filmIcon),
+          h("span", { className: "h3v-compact-title" }, t.title),
+          h("span", { className: "h3v-pill" }, h("span", { className: "h3v-dot" }), t.list),
+          h("pre", { className: "h3v-list-text" }, listText),
+        );
+      }
+
       const state = loaded || initial;
+      const aborted = !state && isResult && block.isError
+        && /aborted|abort|timeout|timed out|interrupted|中断|超时/i.test(contentText || "");
       let status = "preparing";
-      if (!state && isResult && block.isError) status = "failed";
+      if (aborted) status = "aborted";
+      else if (!state && isResult && block.isError) status = "failed";
       else if (state?.error === "cancelled" || cancelled.has(state?.status)) status = "cancelled";
       else if (state?.status === "expired") status = "expired";
       else if (state?.status === "failed") status = "failed";
@@ -245,9 +348,10 @@ window.__ModuleLoader__.load({
       const sourceText = status === "completed" ? t.done : source === "estimate" ? t.estimate : source === "server" ? t.live : "";
       const estimateAhead = source === "estimate" && Number.isFinite(state?.serverProgress)
         && state.serverProgress > 0 && (progress ?? 0) > state.serverProgress;
-      const contentText = block.content?.filter((part) => part.type === "text").map((part) => part.text).join("\n").trim();
       const reason = state?.error && !["failed", "expired", "cancelled"].includes(state.error) ? state.error : "";
-      const errorText = contentText || reason || t.error;
+      const errorText = aborted
+        ? t.abortedHint + (contentText ? "\n" + contentText : "")
+        : contentText || reason || t.error;
       const file = status === "completed" ? state?.workspacePath || state?.path : undefined;
       const videoJobId = state?.jobId || jobId;
       const prompt = block.args?.complete?.("prompt") ? block.args.text("prompt") : undefined;
@@ -280,14 +384,45 @@ window.__ModuleLoader__.load({
           className: "h3v-progress is-indeterminate" + (status === "queued" ? " is-queued" : " is-running"),
           role: "progressbar", "aria-label": t.label, "aria-valuetext": t[status],
         }, h("div", { className: "h3v-progress-fill" }));
-      } else if (status === "in_progress" || status === "completed" || status === "failed" || status === "cancelled" || status === "expired") {
-        const width = status === "completed" ? 100 : status === "failed" ? (progress ?? 100) : (progress ?? 0);
+      } else if (status === "failed") {
+        if (progress !== undefined && progress > 0) {
+          progressRow = h("div", {
+            className: "h3v-progress is-failed", role: "progressbar", "aria-label": t.label,
+            "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progress,
+          }, h("div", { className: "h3v-progress-fill", style: { width: progress + "%" } }));
+        }
+      } else if (status === "in_progress" || status === "completed" || status === "cancelled" || status === "expired") {
+        const width = status === "completed" ? 100 : (progress ?? 0);
         const cls = "h3v-progress"
-          + (status === "completed" ? " is-done" : status === "failed" ? " is-failed" : status === "in_progress" ? " is-running" : " is-muted");
+          + (status === "completed" ? " is-done" : status === "in_progress" ? " is-running" : " is-muted");
         progressRow = h("div", {
           className: cls, role: "progressbar", "aria-label": t.label,
           "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": width,
         }, h("div", { className: "h3v-progress-fill", style: { width: width + "%" } }));
+      }
+
+      if (!fullCard) {
+        const compactWidth = status === "completed" ? 100 : status === "failed" ? (progress ?? 0) : status === "queued" ? 34 : (progress ?? 0);
+        const compactMeta = status === "failed"
+          ? errorText
+          : status === "aborted"
+          ? t.abortedHint
+          : [
+              status === "cancelled" ? t.cancelledHint : status === "expired" ? t.expiredHint : "",
+              elapsed !== undefined ? statLabel + " " + duration(elapsed) : "",
+              eta !== undefined ? t.eta + " ~" + duration(eta) : "",
+            ].filter(Boolean).join(" · ") || (status === "preparing" ? t.preparingHint : t[status] || status);
+        return h("section", { className: "h3v-compact", "data-status": status, "aria-label": status === "completed" ? t.video : t.label },
+          h("span", { className: "h3v-icon", "aria-hidden": "true" }, filmIcon),
+          h("span", { className: "h3v-compact-title" }, t.title),
+          h("span", { className: "h3v-pill" }, h("span", { className: "h3v-dot" }), t[status] || status),
+          showPercent ? h("b", { className: "h3v-compact-pct" }, progress + "%") : null,
+          (status === "in_progress" || status === "completed" || status === "queued" || (status === "failed" && progress > 0))
+            ? h("span", { className: "h3v-compact-bar", "aria-hidden": "true" }, h("span", { style: { width: compactWidth + "%" } }))
+            : null,
+          h("span", { className: "h3v-compact-meta" + (status === "failed" ? " is-error" : status === "aborted" ? " is-warn" : ""), title: compactMeta }, compactMeta),
+          file ? h("button", { type: "button", className: "h3v-button", onClick: () => openFile?.(file) }, openIcon, t.open) : null,
+        );
       }
 
       const media = status === "completed"
@@ -349,7 +484,7 @@ window.__ModuleLoader__.load({
             : null,
         ),
         media,
-        status === "failed" ? h("div", { className: "h3v-error" }, errorText) : null,
+        status === "failed" || status === "aborted" ? h("div", { className: "h3v-error" + (status === "aborted" ? " is-aborted" : "") }, errorText) : null,
         status === "cancelled" ? h("div", { className: "h3v-hint" }, t.cancelledHint) : null,
         status === "expired" ? h("div", { className: "h3v-hint" }, t.expiredHint) : null,
       );
@@ -361,7 +496,8 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ensureStyle();
         for (const key of tools) {
-          ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, key }, VideoCard));
+          const Card = (props) => h(VideoCard, { ...props, toolName: key });
+          ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, key }, Card));
         }
       },
     };

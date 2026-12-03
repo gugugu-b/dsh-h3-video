@@ -181,6 +181,13 @@ test("Web route reports the job, coalesces polling and delivers the workspace MP
   assert.equal(downloads, 1);
   assert.equal(values[0].path, values[1].path);
   values.forEach(assertLossless);
+  const listed = await check.execute({}, execute);
+  assert.equal(listed.status, "list");
+  assert.equal(listed.job_id, "");
+  assert.equal(check.output.presentationMeta({}, listed).h3Video, undefined);
+  const listedText = check.output.render({}, listed)[0].text;
+  assert.match(listedText, new RegExp(id));
+  assert.doesNotMatch(listedText, /- list/);
   const final = await (await route.fetch(new Request(url))).json();
   assert.equal(final.source, "completed");
   assert.equal(final.progress, 100);
