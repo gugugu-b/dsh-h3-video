@@ -297,3 +297,37 @@ dsh plugin --profile desktop add link:/Users/ziyue/Documents/workspace/deepseek/
 - 新增 `.github/workflows/test.yml`：main 分支与标签推送时在 Node 22 上跑 `npm test`。
 - GitHub 上每个版本一个 Release，正文取自 CHANGELOG 对应小节，并附该版本的源码快照。
 - 0.1.1 原先只有 0.1.0 基线快照，本次用 `node scripts/release.mjs archive 0.1.1` 从标签补齐：`archive/dsh-h3-video-0.1.1-source.tar.gz`，56,908 B，17 个文件，清单 `archive/manifest-0.1.1.json`。至此 0.1.1 → 0.3.0 四个版本各有一份与标签逐字节对应的快照。
+
+
+## 12. 0.3.1 – 0.3.3 卡片交互修复
+
+| 项 | 值 |
+|---|---|
+| 版本 | 0.3.3（0.3.1 / 0.3.2 是同日迭代，未单独发版） |
+| 日期 | 2026-12-03 |
+| 状态 | 已实现、已测试、已归档 |
+| 变更 | 精简卡片与去重；`aborted` 中断态；无 `job_id` 的「最近任务」列表卡片 |
+| 测试 | `node --test test/plugin.test.mjs test/progress.test.mjs`：8/8 |
+| 打包 | `npm pack --dry-run`：17 个文件（比 0.3.0 多 `docs/RELEASING.md`） |
+| 快照 | `archive/dsh-h3-video-0.3.3-source.tar.gz`，94,292 B，25 个文件，SHA-256 `ab791fc8c0992bc7cf7d8f55d9d96bbcc4d672aea317c926a2f1f70143b7aa8d` |
+| 清单 | `archive/manifest-0.3.3.json` |
+| Git | 提交 `cb093da`，标签 `v0.3.3` |
+
+### 12.1 0.3.3 关键文件哈希
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| `.github/workflows/test.yml` | 314 | `0dbd642d37f2fa10f516356713b73ab25b8bb5b6b1d57ec0c8806de92024ba32` |
+| `CHANGELOG.md` | 4,433 | `59de978cff953118ac97248a0906487f4156d88e9e0cb2880f27879e19a96596` |
+| `client.js` | 34,324 | `2433ebce1931e47c259f0b82debefe3874a82f2e9ef03013f4536f6d66decd55` |
+| `lib/index.js` | 24,827 | `494795e2412527f7bc851f62c69ccbdb85b82a5edeecbadc48d34974057825e5` |
+| `package.json` | 1,093 | `814a0c6f9e18be6c785ac78f7b71f10c1e885b4d7d10f146359be70a5a90b6a3` |
+| `README.md` | 11,857 | `64662eaa18cf44be4b380b2d5223b4f6b2f326efda6c1224b1c1b4e3c1cf5791` |
+| `scripts/release.mjs` | 9,459 | `dedb72004ce5f01e53f90be94a0c6f6f078a4af2782e6403d67cb123715cdbc2` |
+| `test/progress.test.mjs` | 9,715 | `b9650417218d7b85e202d453e654915827561bd0cabd5b6d34de318ddb50e79f` |
+
+> 完整 25 条见 `archive/manifest-0.3.3.json`。比 0.3.0 多出三份工程文件：`.github/workflows/test.yml`、`docs/RELEASING.md`、`scripts/release.mjs`。
+
+### 12.2 为什么 0.3.1 / 0.3.2 没有标签
+
+两个版本是 12 月 3 日的连续迭代，只存在于工作区，没有各自的归档快照。按本项目的约定（历史版本一律取自标签，标签内容必须与归档快照逐字节一致），不给无法复原的中间态打标签。两者的改动全部包含在 `v0.3.3` 里，逐条记在 CHANGELOG 的 0.3.1 与 0.3.2 小节。

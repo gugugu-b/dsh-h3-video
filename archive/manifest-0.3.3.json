@@ -1,0 +1,147 @@
+{
+  "archive": "dsh-h3-video",
+  "version": "0.3.3",
+  "archivedAt": "2026-12-03T13:02:32.772Z",
+  "timezone": "Asia/Shanghai",
+  "source": "git:v0.3.3",
+  "snapshot": {
+    "path": "archive/dsh-h3-video-0.3.3-source.tar.gz",
+    "bytes": 94292,
+    "sha256": "ab791fc8c0992bc7cf7d8f55d9d96bbcc4d672aea317c926a2f1f70143b7aa8d"
+  },
+  "excludes": [
+    "archive/",
+    "ARCHIVE.md"
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/test.yml",
+      "bytes": 314,
+      "sha256": "0dbd642d37f2fa10f516356713b73ab25b8bb5b6b1d57ec0c8806de92024ba32"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 153,
+      "sha256": "6281d26c1b9eeb00c8100d37525b13a25008bb71123ab69f36892e89bb9c09d4"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 4433,
+      "sha256": "59de978cff953118ac97248a0906487f4156d88e9e0cb2880f27879e19a96596"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1062,
+      "sha256": "8058ee5a135b576c9f2fed68d015d533001a2f1f713af1e8e8174a62ba4c6343"
+    },
+    {
+      "path": "PROGRESS_PLAN.md",
+      "bytes": 23576,
+      "sha256": "f0bce440390017237ab6f6264cc97a9e5cf41b5bba17d07a38b9c9c059485629"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11857,
+      "sha256": "64662eaa18cf44be4b380b2d5223b4f6b2f326efda6c1224b1c1b4e3c1cf5791"
+    },
+    {
+      "path": "client.js",
+      "bytes": 34324,
+      "sha256": "2433ebce1931e47c259f0b82debefe3874a82f2e9ef03013f4536f6d66decd55"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "bytes": 523,
+      "sha256": "8cdf9c319055d3ad4bd6d3dc5e168d3aa5ceedfc7ed6295ac81f89d17dd43564"
+    },
+    {
+      "path": "docs/DETAIL.md",
+      "bytes": 92,
+      "sha256": "fcf2ad5ebdff86bf5c7dae7a8feddac5fb8c7183170147e861ae5b7010db9a0e"
+    },
+    {
+      "path": "docs/DETAIL.zh.md",
+      "bytes": 71,
+      "sha256": "cc652db9afafb3019cebc5a15d3aba48705fcadeccc89393e45cdde108c5bf2b"
+    },
+    {
+      "path": "docs/RELEASING.md",
+      "bytes": 4518,
+      "sha256": "ca55a09a576084b7abe5bd04d217df1a754e28fbe376d115b4a5ea423137ecc3"
+    },
+    {
+      "path": "docs/preview.svg",
+      "bytes": 3461,
+      "sha256": "f6360c9b1198b92932aedd1e670dede4eeb21ba6afde6908400c94e51c76bd46"
+    },
+    {
+      "path": "icon.png",
+      "bytes": 37579,
+      "sha256": "99bce6d543af8fdcdcb01d15d223ca64342c34a659a016b09efcdbde5fedd783"
+    },
+    {
+      "path": "lib/h3.js",
+      "bytes": 8676,
+      "sha256": "8271d614a7365b1867475a6bc88822842d52f21cc47b033f3b903b1b4d379fe1"
+    },
+    {
+      "path": "lib/index.js",
+      "bytes": 24827,
+      "sha256": "494795e2412527f7bc851f62c69ccbdb85b82a5edeecbadc48d34974057825e5"
+    },
+    {
+      "path": "lib/progress.js",
+      "bytes": 5274,
+      "sha256": "129412cf331b46273ccfd1c0ebd21aabb9a91717dffb8b7698d6f6480627c412"
+    },
+    {
+      "path": "locale/en.json",
+      "bytes": 580,
+      "sha256": "a2e92cee0fd11c3815605c51ad3dfb441ab1f00cf8d37335e49955ace249d452"
+    },
+    {
+      "path": "locale/zh.json",
+      "bytes": 584,
+      "sha256": "0d9f56a5bff368603a6857fd93c27f95598bdf0e00dbee7be75a0acb93790186"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1093,
+      "sha256": "814a0c6f9e18be6c785ac78f7b71f10c1e885b4d7d10f146359be70a5a90b6a3"
+    },
+    {
+      "path": "scripts/release.mjs",
+      "bytes": 9459,
+      "sha256": "dedb72004ce5f01e53f90be94a0c6f6f078a4af2782e6403d67cb123715cdbc2"
+    },
+    {
+      "path": "server-patch/sglang-0.5.18-video-progress.patch",
+      "bytes": 9857,
+      "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+    },
+    {
+      "path": "test/live-run.mjs",
+      "bytes": 1165,
+      "sha256": "669fe6b1f4a9a87125591e06ecf593fa6dba954e1aad6819614ff02286455e4d"
+    },
+    {
+      "path": "test/mock_h3.py",
+      "bytes": 6983,
+      "sha256": "dbc82214d496b689cb5fcca88cfc58c2a44e043b84e8e40203a2d3ddcef79217"
+    },
+    {
+      "path": "test/plugin.test.mjs",
+      "bytes": 4849,
+      "sha256": "bd732e2722179cc9f2671a918b0abf89898f2a2584fb44ac05e2248bff52ec06"
+    },
+    {
+      "path": "test/progress.test.mjs",
+      "bytes": 9715,
+      "sha256": "b9650417218d7b85e202d453e654915827561bd0cabd5b6d34de318ddb50e79f"
+    }
+  ],
+  "serverPatch": {
+    "path": "server-patch/sglang-0.5.18-video-progress.patch",
+    "sha256": "4549723f23c4cd6739cdafbd9407f077347ed342234af1a1b5660e8eee553d09"
+  }
+}
